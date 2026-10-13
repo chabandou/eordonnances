@@ -8,7 +8,8 @@ import { Suspense } from "react";
 import Search from "../ui/search";
 
 import AnimatedTitle from "@/app/ui/diseases/AnimatedTitle";
-import DiseasesPageWrapper from "@/app/ui/DiseasesPageWrapper";
+import AnimatedBackground from "@/app/ui/diseases/AnimatedBackground";
+import PageTransition from "@/app/ui/PageTransition";
 import { SITE_URL, sharedOpenGraph } from "@/app/libs/seo";
 
 
@@ -167,16 +168,17 @@ export default async function Page({ searchParams }) {
     numberOfItems: Math.min(diseases.length, 10),
   };
 
+  // Both are top-level so their <ViewTransition>s run their own exit animations.
+  // Opening a disease renders app/@detail/(.)diseases/[id] over this page (see app/layout.js).
   return (
-    /* 
-       DiseasesPageWrapper:
-       - Acts as the client-side Context Provider (UIContext)
-       - Manages shared state like keeping track of the selected disease (for FLIP animations)
-       - Handles complex transitions between the list view and the detail view
-    */
-    <DiseasesPageWrapper specialty={specialty}>
+    <>
+      <AnimatedBackground
+        specialty={specialty}
+        className="absolute top-0 z-[1] h-full min-w-[450px] overflow-hidden brightness-110 transition-[filter] duration-300 dark:brightness-[0.8]"
+      />
+      <PageTransition>
       {/* No background color here: the app shell already paints it, and an opaque layer would
-          cover the specialty shapes while this list fades in/out around the detail view */}
+          cover the specialty shapes */}
       <div className="flex flex-col lg:flex-row h-auto min-h-screen lg:h-screen w-full overflow-y-auto lg:overflow-hidden relative">
           <script
           type="application/ld+json"
@@ -255,6 +257,7 @@ export default async function Page({ searchParams }) {
           </div>
         </main>
       </div>
-    </DiseasesPageWrapper>
+      </PageTransition>
+    </>
   );
 }

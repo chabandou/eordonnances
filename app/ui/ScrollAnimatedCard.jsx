@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 
 
-// Extra props (animate, variants, custom, onAnimationComplete...) are forwarded to the motion wrapper
-export default function ScrollAnimatedCard({ render, children, className = '', style = {}, rootMargin = '-30% 0px -40% 0px', ...motionProps }) {
+export default function ScrollAnimatedCard({ render, children, className = '', style = {}, rootMargin = '-30% 0px -40% 0px' }) {
   const cardRef = useRef(null);
   const [isCenterFocus, setIsCenterFocus] = useState(false);
   const [supportsHover, setSupportsHover] = useState(true);
@@ -41,13 +39,12 @@ export default function ScrollAnimatedCard({ render, children, className = '', s
   }, [supportsHover, rootMargin]);
 
   return (
-    <motion.div
+    <div
       ref={cardRef}
       style={style}
       className={className}
-      {...motionProps}
     >
       {render ? render({ isCenterFocus, supportsHover }) : children}
-    </motion.div>
+    </div>
   );
 };

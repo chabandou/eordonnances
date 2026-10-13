@@ -1,11 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { usePageExit } from "@/app/ui/TransitionProvider";
+import { ViewTransition } from "react";
 import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import { useTheme } from "@/app/ui/ThemeContext";
-import { useUI } from "@/app/ui/UIContext";
-import { useEffect } from "react";
 import { EASINGS, DURATIONS } from "@/app/libs/easings";
 
 // Duration synchronized with geometry animation for consistent feel
@@ -46,21 +44,6 @@ const backVariants = {
     width: "52%",
     transition: transitionConfig,
   }),
-  exit: {
-    x: -300,
-    y: 300,
-    rotate: -70,
-    scaleY: 2,
-    clipPath: "polygon(0 0, 70% 5%, 85% 100%, 0 100%)",
-    height: "300%",
-    top: "-100%",
-    width: "52%",
-    transition: {
-      duration: DURATIONS.fast,
-      ease: EASINGS.easeOutExpo,
-      delay: 0.2,
-    },
-  },
 };
 
 const frontVariants = {
@@ -90,88 +73,49 @@ const frontVariants = {
     width: "52%",
     transition: { ...transitionConfig, delay: 0.2 },
   }),
-  exit: {
-    x: -300,
-    y: 300,
-    rotate: -70,
-    scaleY: 2,
-    clipPath: "polygon(0 0, 70% 5%, 85% 100%, 0 100%)",
-    height: "300%",
-    top: "-100%",
-    width: "52%",
-    transition: {
-      duration: DURATIONS.fast,
-      ease: EASINGS.easeOutExpo,
-      delay: 0,
-    },
-  },
 };
 
 export default function AnimatedBackground({ specialty, className }) {
   const { theme } = useTheme();
-  const { clickedSpecialty, setClickedSpecialty, isClosing } = useUI();
-  // Exit only if we haven't clicked a specialty
-  const { isLeaving, onExitComplete } = usePageExit(!clickedSpecialty);
-
-  useEffect(() => {
-    setClickedSpecialty(null);
-  }, [setClickedSpecialty]);
-
-  // Active "Detail Mode" state for COLORS: click is active
-  // We want to keep the dark colors DURING the closing animation, so we don't fade to light while shrinking.
-  // Keep detail colors active if isClosing is true to prevent variant recreation during close
-  const showDetailColors = clickedSpecialty || isClosing;
-
-  // Use clicked specialty only if we are in active detail state
-  // If closing, we still want to use that specialty's color so it matches the shrinking card
-  const effectiveSpecialty = clickedSpecialty || specialty;
-  const { darker, lighter } = getSpecialtyColorsWithShading(effectiveSpecialty);
+  const { darker, lighter } = getSpecialtyColorsWithShading(specialty);
 
   const isDark = theme === "dark";
 
   // Light Mode: Back=Darker, Front=Lighter
   // Dark Mode: Back=Lighter, Front=Darker
-  // Transition (Clicked): Both=Darker (to match Details/Loading page)
-  let bgBack, bgFront;
-  if (showDetailColors) {
-    bgBack = darker;
-    bgFront = darker;
-  } else {
-    bgBack = isDark ? lighter : darker;
-    bgFront = isDark ? darker : lighter;
-  }
+  const bgBack = isDark ? lighter : darker;
+  const bgFront = isDark ? darker : lighter;
 
   // Filter should always exist in dark mode, decoupled from animation state
   const filter = isDark
     ? "brightness(0.6) saturate(1.1)"
     : "brightness(1) saturate(1)";
 
-  const currentVariant = isLeaving ? "exit" : "animate";
-
+  // Entrance is framer-motion (initial -> animate); leaving the page is a view transition
+  // (.diseases-bg-exit in globals.css). Each shape is its own <ViewTransition> so it can
+  // slide away independently of the page content.
   return (
     <>
-      <motion.div
-        className={`${className} origin-right`}
-        initial="initial"
-        custom={{ backgroundColor: bgBack, filter }}
-        animate={currentVariant}
-        exit="exit"
-        variants={backVariants}
-        // The back shape finishes last (it has the extra exit delay)
-        onAnimationComplete={(definition) =>
-          definition === "exit" && onExitComplete()
-        }
-        style={{ pointerEvents: "none", position: "absolute" }}
-      />
-      <motion.div
-        className={`${className} origin-right`}
-        initial="initial"
-        custom={{ backgroundColor: bgFront, filter }}
-        animate={currentVariant}
-        exit="exit"
-        variants={frontVariants}
-        style={{ pointerEvents: "none", position: "absolute" }}
-      />
+      <ViewTransition default="none" exit="diseases-bg-exit">
+        <motion.div
+          className={`${className} origin-right`}
+          initial="initial"
+          custom={{ backgroundColor: bgBack, filter }}
+          animate="animate"
+          variants={backVariants}
+          style={{ pointerEvents: "none", position: "absolute" }}
+        />
+      </ViewTransition>
+      <ViewTransition default="none" exit="diseases-bg-exit">
+        <motion.div
+          className={`${className} origin-right`}
+          initial="initial"
+          custom={{ backgroundColor: bgFront, filter }}
+          animate="animate"
+          variants={frontVariants}
+          style={{ pointerEvents: "none", position: "absolute" }}
+        />
+      </ViewTransition>
     </>
   );
 }

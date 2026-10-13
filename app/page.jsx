@@ -1,5 +1,6 @@
 import SpecialtyCards from "./ui/SpecialtyCards";
 import HomeBackground from "./ui/HomeBackground";
+import PageTransition from "./ui/PageTransition";
 import { DEFAULT_TITLE, SITE_NAME, SITE_URL, sharedOpenGraph } from "./libs/seo";
 
 export const dynamic = 'force-static';
@@ -55,9 +56,11 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <HomeBackground />
-      <main className="relative min-h-screen w-full flex flex-col justify-center items-center overflow-x-hidden p-4" style={{ backgroundColor: 'var(--background-color, var(--card-color))' }}>
-        <SpecialtyCards />
-      </main>
+      <PageTransition>
+        <main className="relative min-h-screen w-full flex flex-col justify-center items-center overflow-x-hidden p-4" style={{ backgroundColor: 'var(--background-color, var(--card-color))' }}>
+          <SpecialtyCards />
+        </main>
+      </PageTransition>
     </>
   );
 }

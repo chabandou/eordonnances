@@ -1,4 +1,5 @@
 import DiseaseForm from "./DiseaseForm";
+import PageTransition from "@/app/ui/PageTransition";
 import { sharedOpenGraph } from "@/app/libs/seo";
 
 export const dynamic = 'force-static';
@@ -22,5 +23,11 @@ export const metadata = {
 };
 
 export default function Add() {
-    return <DiseaseForm />;
+    return (
+        <PageTransition>
+            <div>
+                <DiseaseForm />
+            </div>
+        </PageTransition>
+    );
 }

@@ -100,14 +100,17 @@ export const viewport = {
   ],
 };
 
-export default function RootLayout({ children }) {
+// `detail` is a parallel route slot (app/@detail): opening a disease from the list renders
+// @detail/(.)diseases/[id] over the list, which stays mounted (scroll, loaded items).
+// A direct visit to /diseases/[id] renders the standalone page instead.
+export default function RootLayout({ children, detail }) {
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className={inter.className}>
-        <AppShell>{children}</AppShell>
+        <AppShell detail={detail}>{children}</AppShell>
       </body>
     </html>
   );

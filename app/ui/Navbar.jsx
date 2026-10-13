@@ -11,12 +11,10 @@ import { Bars3Icon } from "@heroicons/react/24/outline";
 import ThemeToggle from "./ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import styles from "./Navbar.module.css";
-
-import { useUI } from "./UIContext";
+import LinkPendingBar from "./LinkPendingBar";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { isHeroExpanding } = useUI();
   const [isHovered, setIsHovered] = useState(false);
 
   // Hide Navbar on large screens for disease details page: /diseases/[id]
@@ -33,11 +31,6 @@ export default function Navbar() {
         isDetailsPage && styles.hiddenOnDesktop,
         shouldCollapse && styles.collapsed
       )}
-      style={{
-        opacity: isHeroExpanding ? 0 : 1,
-        transition: 'opacity 0.5s ease',
-        pointerEvents: isHeroExpanding ? 'none' : 'auto'
-      }}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Hamburger Icon (Visible when collapsed) */}
@@ -87,6 +80,7 @@ function NavLink({ href, title, icon }) {
         {icon}
       </div>
       <span className={styles.navLabel}>{title}</span>
+      <LinkPendingBar />
     </Link>
   );
 }
