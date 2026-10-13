@@ -31,31 +31,34 @@ export default function DiseasesPageWrapper({ children, specialty }) {
   const activeSpecialty = clickedSpecialty || specialty;
 
   // Full disease data fetched from API (includes Rx, Dx)
-  const [fullData, setFullData] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
+  // Stored with its id so data from a previous selection is never shown for a new one
+  const [fetchedDisease, setFetchedDisease] = useState(null); // { id, data }
+  const fullData =
+    fetchedDisease && fetchedDisease.id === selectedDisease?.id
+      ? fetchedDisease.data
+      : null;
 
   // Ref for the target card container to measure for FLIP
   const cardTargetRef = useRef(null);
 
   // Fetch full disease data when selected
   useEffect(() => {
-    if (selectedDisease?.id) {
-      setIsLoading(true);
-      fetch(`/api/disease/${selectedDisease.id}`)
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.foundDisease) {
-            setFullData(data.foundDisease);
-          }
-          setIsLoading(false);
-        })
-        .catch((err) => {
-          console.error("Error fetching disease:", err);
-          setIsLoading(false);
-        });
-    } else {
-      setFullData(null);
-    }
+    const id = selectedDisease?.id;
+    if (!id) return;
+    let ignore = false;
+    fetch(`/api/disease/${id}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!ignore && data.foundDisease) {
+          setFetchedDisease({ id, data: data.foundDisease });
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching disease:", err);
+      });
+    return () => {
+      ignore = true;
+    };
   }, [selectedDisease?.id]);
 
   // Measure target and update flipState for animation
@@ -90,13 +93,21 @@ export default function DiseasesPageWrapper({ children, specialty }) {
 
   // isClosing and setIsClosing already destructured from useUI() above
 
+  // URL of the list view (with its ?specialty=/?q= filters), restored when the detail closes
+  const listUrlRef = useRef(null);
+
   // Handle close / back - triggers reverse animation
-  const handleClose = useCallback(() => {
-    // Trigger closing animation
-    setIsClosing(true);
-    // Update URL immediately
-    window.history.pushState(null, "", "/diseases");
-  }, [setIsClosing]);
+  const handleClose = useCallback(
+    ({ fromHistory = false } = {}) => {
+      // Trigger closing animation
+      setIsClosing(true);
+      // Update URL immediately (on browser back, the browser already restored it)
+      if (!fromHistory) {
+        window.history.pushState(null, "", listUrlRef.current ?? "/diseases");
+      }
+    },
+    [setIsClosing],
+  );
 
   // Cleanup after close animation completes (called by HeroCardTransition)
   const handleCloseComplete = useCallback(() => {
@@ -106,7 +117,7 @@ export default function DiseasesPageWrapper({ children, specialty }) {
       setFlipState(null);
       setSelectedDisease(null);
       setClickedSpecialty(null);
-      setFullData(null);
+      setFetchedDisease(null);
       setIsHeroExpanding(false);
       setIsClosing(false);
     }, 50);
@@ -133,7 +144,7 @@ export default function DiseasesPageWrapper({ children, specialty }) {
   useEffect(() => {
     const handlePopState = () => {
       if (selectedDisease) {
-        handleClose();
+        handleClose({ fromHistory: true });
       }
     };
     window.addEventListener("popstate", handlePopState);
@@ -143,6 +154,7 @@ export default function DiseasesPageWrapper({ children, specialty }) {
   // Update URL when disease is selected
   useEffect(() => {
     if (selectedDisease) {
+      listUrlRef.current = window.location.pathname + window.location.search;
       window.history.pushState(null, "", `/diseases/${selectedDisease.id}`);
     }
   }, [selectedDisease]);
@@ -232,7 +244,7 @@ export default function DiseasesPageWrapper({ children, specialty }) {
               {/* Navigation / Header */}
               <div className="flex flex-col items-start gap-4">
                 <button
-                  onClick={handleClose}
+                  onClick={() => handleClose()}
                   className="inline-flex items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-sm font-medium transition-colors hover:bg-white/10"
                 >
                   <svg

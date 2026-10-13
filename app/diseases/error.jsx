@@ -40,7 +40,7 @@ export default function DiseasesError({ error, reset }) {
           {/* Error Details (development only) */}
           {process.env.NODE_ENV === 'development' && error.message && (
             <div className="mt-4 p-4 bg-gray-100 rounded-lg text-left">
-              <p className="text-xs font-semibold text-gray-700 mb-2">Détails de l'erreur (dev only):</p>
+              <p className="text-xs font-semibold text-gray-700 mb-2">Détails de l’erreur (dev only):</p>
               <p className="text-sm font-mono text-red-600 break-all">
                 {error.message}
               </p>
@@ -60,7 +60,7 @@ export default function DiseasesError({ error, reset }) {
             href="/"
             className="px-6 py-3 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors"
           >
-            Retour à l'accueil
+            Retour à l’accueil
           </Link>
         </div>
 

@@ -16,3 +16,4 @@
 .name { position: absolute; top: 33%; left: 27%; }
 .age  { position: absolute; top: 37%; left: 50%; }
 .sex  { position: absolute; top: 37%; left: 75%; }
+.rx  { position: absolute; top: 44%; left: 12%; right: 12%; bottom: 12%; overflow: hidden; }

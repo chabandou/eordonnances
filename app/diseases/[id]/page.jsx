@@ -2,6 +2,7 @@ import { connectToMongoDB } from "@/app/libs/mongodb";
 import Disease from "@/models/diseaseModel";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { sharedOpenGraph } from "@/app/libs/seo";
 
 import DetailsBackground from "@/app/ui/details/DetailsBackground";
 import PrescriptionCard from "@/app/ui/details/PrescriptionCard";
@@ -50,6 +51,7 @@ export async function generateMetadata({ params }) {
         "prescription médicale",
       ],
       openGraph: {
+        ...sharedOpenGraph,
         title: `${diseaseName} - Traitement et Ordonnance`,
         description: definition.substring(0, 200) || `Guide de traitement pour ${diseaseName}`,
         url: `/diseases/${id}`,

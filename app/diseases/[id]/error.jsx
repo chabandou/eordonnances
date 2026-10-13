@@ -33,14 +33,14 @@ export default function DiseaseError({ error, reset }) {
           <div className="space-y-2">
             <h1 className="text-3xl font-bold">Maladie introuvable</h1>
             <p className="text-gray-600">
-              Impossible de charger les détails de cette maladie. Elle n'existe peut-être plus ou l'identifiant est incorrect.
+              Impossible de charger les détails de cette maladie. Elle n’existe peut-être plus ou l’identifiant est incorrect.
             </p>
           </div>
 
           {/* Error Details (development only) */}
           {process.env.NODE_ENV === 'development' && error.message && (
             <div className="mt-4 p-4 bg-gray-100 rounded-lg text-left">
-              <p className="text-xs font-semibold text-gray-700 mb-2">Détails de l'erreur (dev only):</p>
+              <p className="text-xs font-semibold text-gray-700 mb-2">Détails de l’erreur (dev only):</p>
               <p className="text-sm font-mono text-red-600 break-all">
                 {error.message}
               </p>

@@ -36,6 +36,8 @@ export const DURATIONS = {
     normal: 0.4,
     slow: 0.7,
     pageTransition: 0.9,
+    // Background color changes (detail open/close, specialty filter, theme)
+    colorMorph: 0.7,
     backgroundMorph: 1.5,
 };
 

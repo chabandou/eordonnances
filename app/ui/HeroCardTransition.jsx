@@ -21,20 +21,12 @@ export default function HeroCardTransition({ Rx, Dx, onCloseComplete }) {
   const { flipState, selectedDisease, isClosing } = useUI();
   const cardControls = useAnimationControls();
   const titleControls = useAnimationControls();
-  const [mounted, setMounted] = useState(false);
   const [animationPhase, setAnimationPhase] = useState("idle"); // 'idle' | 'animating' | 'complete' | 'closing'
 
-  // Ensure we're on client
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Reset phase when selectedDisease changes
-  useEffect(() => {
-    if (!selectedDisease) {
-      setAnimationPhase("idle");
-    }
-  }, [selectedDisease]);
+  // Reset phase when the selection is cleared (adjusting state during render, no effect needed)
+  if (!selectedDisease && animationPhase !== "idle") {
+    setAnimationPhase("idle");
+  }
 
   // Calculate target rect for card (right panel)
   const calculateCardTargetRect = () => {
@@ -84,12 +76,13 @@ export default function HeroCardTransition({ Rx, Dx, onCloseComplete }) {
   // Start FORWARD animation when origin rect is available
   useLayoutEffect(() => {
     if (
-      mounted &&
       flipState?.originRect &&
       animationPhase === "idle" &&
       selectedDisease &&
       !isClosing
     ) {
+      // Phase transitions are driven by the imperative animation controls below
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAnimationPhase("animating");
 
       const origin = flipState.originRect;
@@ -192,7 +185,6 @@ export default function HeroCardTransition({ Rx, Dx, onCloseComplete }) {
       }, 150);
     }
   }, [
-    mounted,
     flipState?.originRect,
     animationPhase,
     selectedDisease,
@@ -204,6 +196,7 @@ export default function HeroCardTransition({ Rx, Dx, onCloseComplete }) {
   // Handle REVERSE animation when isClosing becomes true
   useEffect(() => {
     if (isClosing && animationPhase === "complete" && flipState?.originRect) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAnimationPhase("closing");
 
       const origin = flipState.originRect;
@@ -261,8 +254,9 @@ export default function HeroCardTransition({ Rx, Dx, onCloseComplete }) {
     onCloseComplete,
   ]);
 
-  // Don't render if no selection or no origin rect
-  if (!mounted || !selectedDisease || !flipState?.originRect) {
+  // Don't render if no selection or no origin rect.
+  // selectedDisease only exists after a client click, so the portal never renders on the server.
+  if (!selectedDisease || !flipState?.originRect) {
     return null;
   }
 

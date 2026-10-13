@@ -1,19 +1,20 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useTransitionState } from "next-transition-router";
+import { usePageExit } from "@/app/ui/TransitionProvider";
 import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import { useTheme } from "@/app/ui/ThemeContext";
 import { useUI } from "@/app/ui/UIContext";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { EASINGS, DURATIONS } from "@/app/libs/easings";
 
 // Duration synchronized with geometry animation for consistent feel
 const transitionConfig = {
   duration: DURATIONS.backgroundMorph,
   ease: EASINGS.easeOutExpo,
-  backgroundColor: { delay: 0, duration: DURATIONS.fast, ease: "easeOut" },
-  filter: { delay: 0, duration: DURATIONS.fast, ease: "easeOut" },
+  // Colors ease both ways so returning from a prescription doesn't read as a snap
+  backgroundColor: { delay: 0, duration: DURATIONS.colorMorph, ease: EASINGS.inOutCubic },
+  filter: { delay: 0, duration: DURATIONS.colorMorph, ease: EASINGS.inOutCubic },
 };
 
 // Static variants that accept custom props for dynamic values
@@ -107,16 +108,10 @@ const frontVariants = {
 };
 
 export default function AnimatedBackground({ specialty, className }) {
-  const { stage } = useTransitionState();
   const { theme } = useTheme();
   const { clickedSpecialty, setClickedSpecialty, isClosing } = useUI();
-
-  // Track if component has rendered once - used to prevent initial animation on variant recreation
-  const [hasMounted, setHasMounted] = useState(false);
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
+  // Exit only if we haven't clicked a specialty
+  const { isLeaving, onExitComplete } = usePageExit(!clickedSpecialty);
 
   useEffect(() => {
     setClickedSpecialty(null);
@@ -151,24 +146,26 @@ export default function AnimatedBackground({ specialty, className }) {
     ? "brightness(0.6) saturate(1.1)"
     : "brightness(1) saturate(1)";
 
-  // Trigger 'exit' variant only if stage is 'leaving' AND we haven't clicked a specialty
-  const currentVariant =
-    stage === "leaving" && !clickedSpecialty ? "exit" : "animate";
+  const currentVariant = isLeaving ? "exit" : "animate";
 
   return (
     <>
       <motion.div
         className={`${className} origin-right`}
-        initial={hasMounted ? false : "initial"}
+        initial="initial"
         custom={{ backgroundColor: bgBack, filter }}
         animate={currentVariant}
         exit="exit"
         variants={backVariants}
+        // The back shape finishes last (it has the extra exit delay)
+        onAnimationComplete={(definition) =>
+          definition === "exit" && onExitComplete()
+        }
         style={{ pointerEvents: "none", position: "absolute" }}
       />
       <motion.div
         className={`${className} origin-right`}
-        initial={hasMounted ? false : "initial"}
+        initial="initial"
         custom={{ backgroundColor: bgFront, filter }}
         animate={currentVariant}
         exit="exit"

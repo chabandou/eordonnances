@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
-import { useTransitionState } from "next-transition-router";
+import { usePageExit } from "./TransitionProvider";
 import { EASINGS, DURATIONS } from "@/app/libs/easings";
 
 // Static variants defined outside component to prevent recreation
@@ -73,8 +73,8 @@ const frontShapeVariants = {
 };
 
 export default function HomeBackground() {
-    const { stage } = useTransitionState();
-    const currentVariant = stage === 'leaving' ? 'exit' : 'animate';
+    const { isLeaving, onExitComplete } = usePageExit();
+    const currentVariant = isLeaving ? 'exit' : 'animate';
 
     return (
         <>
@@ -92,6 +92,8 @@ export default function HomeBackground() {
                 initial="initial"
                 animate={currentVariant}
                 exit="exit"
+                // The back shape finishes last (it has the extra exit delay)
+                onAnimationComplete={(definition) => definition === 'exit' && onExitComplete()}
             />
             <motion.div
                 key="home-bg-front"

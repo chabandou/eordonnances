@@ -3,6 +3,7 @@
 import { useForm } from "react-hook-form";
 import styles from "./PrintForm.module.css";
 import clsx from "clsx";
+import { getMedData, normalizeRxSections } from "@/app/libs/rx";
 
 export default function PrintForm({ Rx }) {
     const currentDate = new Date().toDateString();
@@ -27,7 +28,25 @@ export default function PrintForm({ Rx }) {
           <p className={clsx(styles.name, "font-bold text-black text-xl capitalize")}>{name}</p>
           <p className={clsx(styles.age, "font-bold text-black capitalize")}>{age}</p>
           <p className={clsx(styles.sex, "font-bold text-black capitalize")}>{sex}</p>
-          {Rx}
+          <div className={styles.rx}>
+            {normalizeRxSections(Rx).map((section, sectionIdx) => (
+              <div key={sectionIdx} className="text-black">
+                {section.title && <p className="font-bold uppercase">{section.title}</p>}
+                <ol className="list-decimal space-y-1 pl-5">
+                  {section.items.map((rawMed, medIdx) => {
+                    const med = getMedData(rawMed);
+                    return (
+                      <li key={medIdx}>
+                        <span className="font-semibold">{med.name}</span>
+                        {med.quantity && <span> — {med.quantity}</span>}
+                        {med.dosage && <div className="text-sm">{med.dosage}</div>}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            ))}
+          </div>
         </div>
         <div>
           <form

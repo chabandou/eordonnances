@@ -27,7 +27,7 @@ export default function NotFound() {
             <h1 className="text-6xl font-bold text-gray-900">404</h1>
             <h2 className="text-2xl font-semibold">Page non trouvée</h2>
             <p className="text-gray-600">
-              Désolé, la page que vous recherchez n'existe pas ou a été déplacée.
+              Désolé, la page que vous recherchez n’existe pas ou a été déplacée.
             </p>
           </div>
         </div>
@@ -38,7 +38,7 @@ export default function NotFound() {
             href="/"
             className="px-6 py-3 bg-teal-600 text-white rounded-lg font-medium hover:bg-teal-700 transition-colors"
           >
-            Retour à l'accueil
+            Retour à l’accueil
           </Link>
           <Link
             href="/diseases"
@@ -50,7 +50,7 @@ export default function NotFound() {
 
         {/* Help Text */}
         <div className="mt-8 text-sm text-gray-500">
-          <p>Besoin d'aide? Utilisez la recherche pour trouver ce que vous cherchez.</p>
+          <p>Besoin d’aide? Utilisez la recherche pour trouver ce que vous cherchez.</p>
         </div>
       </div>
     </div>

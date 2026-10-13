@@ -1,14 +1,13 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useState } from "react";
-import { useTransitionState } from "next-transition-router";
+import { motion } from "framer-motion";
 import { useUI } from "../UIContext";
+import { usePageExit } from "../TransitionProvider";
 import { EASINGS, DURATIONS } from "@/app/libs/easings";
 
 export default function AnimatedTitle({ specialty, className }) {
-  const { stage } = useTransitionState();
   const { selectedDisease, isClosing } = useUI();
+  const { isLeaving, onExitComplete } = usePageExit();
 
   // Dynamic transition based on state
   const transition = {
@@ -34,7 +33,7 @@ export default function AnimatedTitle({ specialty, className }) {
   // Else (initial mount) -> delay 0s (or keep original stagger behavior? Original had setTransition to 0 in useEffect)
   
   const activeTransition = {
-      opacity: { duration: DURATIONS.fast, ease: "ease", delay: isClosing ? 0.1 : 0 },
+      opacity: { duration: DURATIONS.fast, ease: "easeInOut", delay: isClosing ? 0.1 : 0 },
       y: { duration: DURATIONS.normal, ease: EASINGS.easeOutBack, delay: isClosing ? 0.1 : 0 },
   };
 
@@ -44,11 +43,20 @@ export default function AnimatedTitle({ specialty, className }) {
         key={specialty || "default"}
         className={className}
         initial={{ opacity: 0, y: 20 }}
-        animate={{ 
-            opacity: selectedDisease && !isClosing ? 0 : 1, 
-            y: 0 
-        }}
+        animate={
+            isLeaving
+                ? {
+                    opacity: 0,
+                    y: -20,
+                    transition: { duration: DURATIONS.normal, ease: EASINGS.outSwift },
+                }
+                : {
+                    opacity: selectedDisease && !isClosing ? 0 : 1,
+                    y: 0,
+                }
+        }
         transition={activeTransition}
+        onAnimationComplete={() => isLeaving && onExitComplete()}
         >
         {specialty ? (
             specialty

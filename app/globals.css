@@ -183,3 +183,8 @@ input {
 /* ******************** VIEW TRANSITIONS REMOVED ******************** */
 /* Using next-transition-router library instead */
 
+/* Indeterminate bar shown when the next page is still loading after the exit animation */
+@keyframes nav-loader {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}

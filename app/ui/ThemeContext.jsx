@@ -1,33 +1,32 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useSyncExternalStore,
+} from "react";
 
 const ThemeContext = createContext();
 const THEME_STORAGE_KEY = "theme";
 
-function getPreferredTheme() {
-  if (typeof window === "undefined") {
-    return "light";
-  }
+// The <html> class is the source of truth: the inline script in layout.js sets it
+// before first paint (saved choice, else system preference), and toggleTheme updates it.
+const listeners = new Set();
 
-  const root = document.documentElement;
+function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
 
-  if (root.classList.contains("dark")) {
-    return "dark";
-  }
+function getSnapshot() {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
 
-  if (root.classList.contains("light")) {
-    return "light";
-  }
-
-  const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-  if (savedTheme === "light" || savedTheme === "dark") {
-    return savedTheme;
-  }
-
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+// The server can't know the user's theme. Returning null here makes the hydration
+// render match the server HTML; React then re-renders with the real theme.
+function getServerSnapshot() {
+  return null;
 }
 
 function applyTheme(theme) {
@@ -35,31 +34,27 @@ function applyTheme(theme) {
   root.classList.remove("light", "dark");
   root.classList.add(theme);
   root.style.colorScheme = theme;
+  listeners.forEach((listener) => listener());
 }
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(getPreferredTheme);
-  const [mounted, setMounted] = useState(false);
+  const currentTheme = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
+  const mounted = currentTheme !== null;
+  const theme = currentTheme ?? "light";
 
-  useEffect(() => {
-    const initialTheme = getPreferredTheme();
-    setTheme(initialTheme);
-    applyTheme(initialTheme);
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) {
-      return;
+  const toggleTheme = useCallback(() => {
+    const nextTheme = getSnapshot() === "dark" ? "light" : "dark";
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // Storage can be unavailable (private mode); the theme still applies for this visit
     }
-
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    applyTheme(theme);
-  }, [theme, mounted]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  };
+    applyTheme(nextTheme);
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, mounted }}>

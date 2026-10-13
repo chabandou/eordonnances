@@ -26,7 +26,7 @@ export default function DiseaseNotFound() {
           <div className="space-y-2">
             <h1 className="text-4xl font-bold text-gray-900">Maladie introuvable</h1>
             <p className="text-gray-600">
-              La maladie que vous recherchez n'existe pas dans notre base de données ou a été supprimée.
+              La maladie que vous recherchez n’existe pas dans notre base de données ou a été supprimée.
             </p>
           </div>
         </div>
@@ -43,7 +43,7 @@ export default function DiseaseNotFound() {
             href="/"
             className="px-6 py-3 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors"
           >
-            Retour à l'accueil
+            Retour à l’accueil
           </Link>
         </div>
 

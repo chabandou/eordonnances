@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import ScrollAnimatedCard from "./ScrollAnimatedCard";
 import Lungs from "@/app/ui/icons/Lungs";
@@ -19,6 +19,8 @@ import styles from "./SpecialtyCards.module.css";
 import clsx from "clsx";
 
 import { getSpecialtyColors } from "@/app/libs/specialties";
+import { EASINGS } from "@/app/libs/easings";
+import { usePageExit } from "./TransitionProvider";
 
 // ... specialties array remains same
 const specialties = [
@@ -41,15 +43,32 @@ const specialties = [
   { name: "Urgences", icon: <Ambulance className={styles.icon} /> },
 ];
 
+// Cards drop out one after another while the background shapes slide away
+const cardExitVariants = {
+  idle: { opacity: 1, scale: 1, y: 0 },
+  exit: (i) => ({
+    opacity: 0,
+    scale: 0.85,
+    y: 24,
+    transition: { duration: 0.35, delay: i * 0.04, ease: EASINGS.outSwift },
+  }),
+};
+
 export default function SpecialtyCards() {
   const router = useRouter();
-  const specialtyCardRefs = specialties.map(() => useRef());
+  const { isLeaving, onExitComplete } = usePageExit();
+  const lastIndex = specialties.length - 1;
 
   return (
     <>
-      <h1 className="text-4xl font-bold text-center mt-10 lg:mt-0 lg:hidden uppercase">
+      <motion.h1
+        className="text-4xl font-bold text-center mt-10 lg:mt-0 lg:hidden uppercase"
+        initial={false}
+        animate={isLeaving ? { opacity: 0, y: -16 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: EASINGS.outSwift }}
+      >
         Spécialités
-      </h1>
+      </motion.h1>
       <div className={styles.container}>
         {specialties.map((s, i) => {
           const colors = getSpecialtyColors(s.href || s.name);
@@ -59,7 +78,16 @@ export default function SpecialtyCards() {
           return (
             <ScrollAnimatedCard
               key={s.name}
-              cardRef={specialtyCardRefs[i]}
+              variants={cardExitVariants}
+              custom={i}
+              initial={false}
+              animate={isLeaving ? "exit" : "idle"}
+              onAnimationComplete={
+                // The last card has the longest stagger delay
+                i === lastIndex
+                  ? (definition) => definition === "exit" && onExitComplete()
+                  : undefined
+              }
               className={styles.wrapper} // Wrapper gets the scroll ref logic if possible, or we wrap internal
               render={({ isCenterFocus }) => (
                 <Link

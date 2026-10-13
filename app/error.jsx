@@ -37,7 +37,7 @@ export default function Error({ error, reset }) {
           <div className="space-y-2">
             <h1 className="text-3xl font-bold">Oups! Une erreur est survenue</h1>
             <p className="text-gray-600">
-              Quelque chose s'est mal passé. Ne vous inquiétez pas, nous travaillons pour résoudre le problème.
+              Quelque chose s’est mal passé. Ne vous inquiétez pas, nous travaillons pour résoudre le problème.
             </p>
           </div>
 
@@ -63,7 +63,7 @@ export default function Error({ error, reset }) {
             href="/"
             className="px-6 py-3 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors"
           >
-            Retour à l'accueil
+            Retour à l’accueil
           </Link>
         </div>
 

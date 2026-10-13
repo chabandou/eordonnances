@@ -1,6 +1,7 @@
 "use client";
 
 import Rx from "@/app/ui/icons/Rx";
+import { getMedData, normalizeRxSections } from "@/app/libs/rx";
 import { motion } from "framer-motion";
 import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import { useRef, useEffect } from 'react';
@@ -37,39 +38,8 @@ export default function PrescriptionCard({ Rx: medications, specialty, id }) {
         backgroundColor: darker
     };
 
-    // --- DATA NORMALIZATION ---
-    // The Rx prop can be:
-    // 1. An Array of medication objects/strings.
-    // 2. An Object where keys are categories (e.g. "Adultes") and values are Arrays/Strings.
-
-    let normalizedSections = [];
-
-    if (!medications) {
-        normalizedSections = [];
-    } else if (Array.isArray(medications)) {
-        normalizedSections = [{ title: null, items: medications }];
-    } else if (typeof medications === 'object') {
-        normalizedSections = Object.entries(medications).map(([key, value]) => ({
-            title: key, // e.g., "Adultes", "Enfants"
-            items: Array.isArray(value) ? value : [value]
-        }));
-    } else {
-        // Fallback for single string or unknown
-        normalizedSections = [{ title: null, items: [medications] }];
-    }
-
-    // Helper to extract medication fields safely
-    const getMedData = (med) => {
-        if (typeof med === 'string') return { name: med };
-
-        return {
-            name: med.name || med.mdc || "Médicament sans nom",
-            dosage: Array.isArray(med.dosage) ? med.dosage.join(" | ") : med.dosage,
-            quantity: med.quantity,
-            instructions: med.instructions || med.Instructions, // Handle capitalized version
-            notes: med.note
-        };
-    };
+    // --- DATA NORMALIZATION --- (Rx can be an array or an object of categories)
+    const normalizedSections = normalizeRxSections(medications);
 
     const renderInstructions = (instr) => {
         if (!instr) return;
