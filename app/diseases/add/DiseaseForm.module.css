@@ -26,7 +26,8 @@
   transition:
     clip-path 0.2s ease,
     opacity 0.2s ease,
-    grid-template-rows 0.2s ease;
+    grid-template-rows 0.2s ease,
+    margin-block-start 0.2s ease;
 }
 
 @starting-style {
@@ -41,6 +42,10 @@
   grid-template-rows: 0fr;
   opacity: 0;
   pointer-events: none;
+  /* The gap above the row comes from the list's space-y-6 margin, so it has to collapse with
+     the row: a row that still carried it left a 1.5rem hole to snap shut on unmount.
+     !important only to outrank the utility rule, which is more specific. */
+  margin-block-start: 0 !important;
 }
 
 .row[data-leaving="true"] > * {

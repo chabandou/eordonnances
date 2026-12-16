@@ -80,7 +80,6 @@ export default function DiseaseForm() {
   const removeRow = (index) => {
     if (prefersReducedMotion()) {
       remove(index);
-      scrollToRow(index);
       return;
     }
     const { id } = fields[index];
@@ -89,7 +88,6 @@ export default function DiseaseForm() {
       const at = liveFields.current.findIndex((field) => field.id === id);
       if (at >= 0) remove(at);
       setLeavingRows((ids) => ids.filter((leavingId) => leavingId !== id));
-      scrollToRow(Math.max(at, 0));
     }, ROW_TRANSITION_MS);
   };
 
