@@ -7,7 +7,6 @@ import SearchGlass from "@/app/ui/icons/SearchGlass";
 import { getSpecialtyColors, SPECIALTY_COLORS } from "@/app/libs/specialties";
 import styles from "./Search.module.css";
 import clsx from "clsx";
-import { motion } from "framer-motion";
 
 export default function Search({ placeholder, specialties }) {
   const searchParams = useSearchParams();
@@ -30,12 +29,7 @@ export default function Search({ placeholder, specialties }) {
   const activeColor = specialtyColors ? specialtyColors.g1 : "#00c7a9";
 
   return (
-    <motion.section
-      className="flex flex-1 flex-col lg:flex-row justify-between items-center m-0 p-0 gap-2 h-fit"
-      initial={{ opacity: 0, y: 0 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-    >
+    <section className="flex flex-1 flex-col lg:flex-row justify-between items-center m-0 p-0 gap-2 h-fit">
       <div className={clsx(styles.searchContainer, "flex flex-1 grow transition-all duration-300 ease-in-out")}>
         <label htmlFor="search" className="sr-only">
           Search
@@ -51,6 +45,6 @@ export default function Search({ placeholder, specialties }) {
         <SearchGlass className={styles.searchIcon} />
       </div>
       <DropDown replace={replace} searchParams={searchParams} pathname={pathname} items={specialties} />
-    </motion.section>
+    </section>
   );
 }

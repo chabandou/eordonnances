@@ -5,10 +5,7 @@
 
 // Signature easing curves as arrays (for framer-motion)
 export const EASINGS = {
-    // Primary easing - smooth deceleration for UI transitions
-    outSwift: [0.55, 0, 0.1, 1],
-
-    // Secondary - balanced acceleration/deceleration
+    // Balanced acceleration/deceleration
     inOutCubic: [0.645, 0.045, 0.355, 1],
 
     // Exponential out - dramatic smooth landing (already used in codebase)
@@ -23,7 +20,6 @@ export const EASINGS = {
 
 // CSS cubic-bezier strings for use in CSS/inline styles
 export const CSS_EASINGS = {
-    outSwift: 'cubic-bezier(0.55, 0, 0.1, 1)',
     inOutCubic: 'cubic-bezier(0.645, 0.045, 0.355, 1)',
     easeOutExpo: 'cubic-bezier(0.22, 1, 0.36, 1)',
     easeOutQuart: 'cubic-bezier(0.25, 1, 0.5, 1)',
@@ -35,47 +31,6 @@ export const DURATIONS = {
     fast: 0.2,
     normal: 0.4,
     slow: 0.7,
-    pageTransition: 0.9,
     // Background color changes (detail open/close, specialty filter, theme)
     colorMorph: 0.7,
-    backgroundMorph: 1.5,
-};
-
-// Pre-configured framer-motion transition presets
-export const TRANSITIONS = {
-    // Quick micro-interactions (hover, focus)
-    micro: {
-        duration: DURATIONS.fast,
-        ease: EASINGS.outSwift,
-    },
-
-    // Standard UI transitions (appear, disappear)
-    standard: {
-        duration: DURATIONS.normal,
-        ease: EASINGS.outSwift,
-    },
-
-    // Card/modal transitions
-    card: {
-        duration: DURATIONS.slow,
-        ease: EASINGS.easeOutExpo,
-    },
-
-    // FLIP transition for card expansion
-    flip: {
-        duration: 0.6,
-        ease: [0.32, 0.72, 0, 1], // fluid deceleration
-    },
-
-    // Background shape morphing
-    background: {
-        duration: DURATIONS.backgroundMorph,
-        ease: EASINGS.easeOutExpo,
-    },
-
-    // Page enter/exit
-    page: {
-        duration: DURATIONS.pageTransition,
-        ease: EASINGS.inOutCubic,
-    },
 };

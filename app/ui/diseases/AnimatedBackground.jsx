@@ -6,72 +6,31 @@ import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import { useTheme } from "@/app/ui/ThemeContext";
 import { EASINGS, DURATIONS } from "@/app/libs/easings";
 
-// Duration synchronized with geometry animation for consistent feel
-const transitionConfig = {
-  duration: DURATIONS.backgroundMorph,
-  ease: EASINGS.easeOutExpo,
-  // Colors ease both ways so returning from a prescription doesn't read as a snap
-  backgroundColor: { delay: 0, duration: DURATIONS.colorMorph, ease: EASINGS.inOutCubic },
-  filter: { delay: 0, duration: DURATIONS.colorMorph, ease: EASINGS.inOutCubic },
+// Colors ease both ways so returning from a prescription doesn't read as a snap. Geometry is
+// CSS (.specialty-shape): framer must not animate anything the browser snapshots on mount.
+const colorTransition = {
+  backgroundColor: { duration: DURATIONS.colorMorph, ease: EASINGS.inOutCubic },
+  filter: { duration: DURATIONS.colorMorph, ease: EASINGS.inOutCubic },
 };
 
 // Static variants that accept custom props for dynamic values
 // This ensures the variant objects never change, preventing Framer Motion resets
+// initial and animate match, so mounting does not animate; a specialty change animates the color.
 const backVariants = {
-  initial: ({ backgroundColor, filter }) => ({
-    x: -300,
-    y: 300,
-    rotate: -70,
-    scaleY: 2,
-    clipPath: "polygon(0 0, 70% 5%, 85% 100%, 0 100%)",
-    backgroundColor,
-    filter,
-    height: "300%",
-    top: "-100%",
-    width: "52%",
-  }),
+  initial: ({ backgroundColor, filter }) => ({ backgroundColor, filter }),
   animate: ({ backgroundColor, filter }) => ({
-    x: 0,
-    y: 0,
-    rotate: 0,
-    scaleY: 1,
-    clipPath: "polygon(0 0, 85% 0, 100% 100%, 0 100%)",
     backgroundColor,
     filter,
-    height: "100%",
-    top: "0%",
-    left: "0%",
-    width: "52%",
-    transition: transitionConfig,
+    transition: colorTransition,
   }),
 };
 
 const frontVariants = {
-  initial: ({ backgroundColor, filter }) => ({
-    x: -300,
-    y: 300,
-    rotate: -70,
-    scaleY: 2,
-    clipPath: "polygon(0 0, 70% 5%, 85% 100%, 0 100%)",
-    backgroundColor,
-    filter,
-    height: "300%",
-    top: "-100%",
-    width: "52%",
-  }),
+  initial: ({ backgroundColor, filter }) => ({ backgroundColor, filter }),
   animate: ({ backgroundColor, filter }) => ({
-    x: 0,
-    y: 0,
-    rotate: 0,
-    scaleY: 1,
-    clipPath: "polygon(0 0, 85% 0, 100% 100%, 0 100%)",
     backgroundColor,
     filter,
-    height: "100%",
-    left: "-10%",
-    top: "0%",
-    width: "52%",
-    transition: { ...transitionConfig, delay: 0.2 },
+    transition: colorTransition,
   }),
 };
 
@@ -91,14 +50,14 @@ export default function AnimatedBackground({ specialty, className }) {
     ? "brightness(0.6) saturate(1.1)"
     : "brightness(1) saturate(1)";
 
-  // Entrance is framer-motion (initial -> animate); leaving the page is a view transition
-  // (.diseases-bg-exit in globals.css). Each shape is its own <ViewTransition> so it can
-  // slide away independently of the page content.
+  // Colors are animated by framer-motion (in-page specialty change); geometry is CSS
+  // (.specialty-shape). Enter/exit are the .diseases-bg-* view transitions, one per shape so
+  // each slides in/out on its own.
   return (
     <>
-      <ViewTransition default="none" exit="diseases-bg-exit">
+      <ViewTransition default="none" enter="diseases-bg-enter" exit="diseases-bg-exit">
         <motion.div
-          className={`${className} origin-right`}
+          className={`${className} specialty-shape specialty-shape--back`}
           initial="initial"
           custom={{ backgroundColor: bgBack, filter }}
           animate="animate"
@@ -106,9 +65,9 @@ export default function AnimatedBackground({ specialty, className }) {
           style={{ pointerEvents: "none", position: "absolute" }}
         />
       </ViewTransition>
-      <ViewTransition default="none" exit="diseases-bg-exit">
+      <ViewTransition default="none" enter="diseases-bg-enter" exit="diseases-bg-exit">
         <motion.div
-          className={`${className} origin-right`}
+          className={`${className} specialty-shape specialty-shape--front`}
           initial="initial"
           custom={{ backgroundColor: bgFront, filter }}
           animate="animate"

@@ -10,7 +10,7 @@ import SpecialtyIcon from "../SpecialtyIcon";
 import LinkPendingBar from "../LinkPendingBar";
 import { getSpecialtyColors } from "@/app/libs/specialties";
 import { getSpecialtyName } from "@/app/libs/specialtyName";
-import { DURATIONS, EASINGS } from "@/app/libs/easings";
+import { EASINGS } from "@/app/libs/easings";
 import { rememberDiseasePreview } from "../details/diseasePreview";
 import {
   diseaseCardTransitionName,
@@ -18,12 +18,6 @@ import {
 } from "../details/DiseaseDetailView";
 
 const MotionLink = motion.create(Link);
-
-// Variants for cleaner state management
-const cardVariants = {
-  hidden: { opacity: 0, y: 20, pointerEvents: "none" },
-  visible: { opacity: 1, y: 0, pointerEvents: "auto" },
-};
 
 // Stable pseudo-score in [74, 99] from the disease id (replaces Math.random during render)
 function getMatchScore(id) {
@@ -106,18 +100,16 @@ export default function DiseaseCard({ d, i }) {
   );
 
   return (
-    <motion.div
+    <div
       ref={inViewRef}
-      variants={cardVariants}
-      initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
-      transition={{
-        delay: i * 0.03, // Stagger effect
-        duration: DURATIONS.normal,
-        ease: EASINGS.outSwift,
+      data-inview={isInView}
+      className={clsx("w-full px-0 py-2", styles.reveal)}
+      style={{
+        visibility: isOpen ? "hidden" : undefined,
+        // Capped: the index keeps growing with infinite scroll, so an uncapped stagger delay
+        // would leave late cards invisible for seconds.
+        "--reveal-delay": `${Math.min(i, 8) * 0.03}s`,
       }}
-      className="w-full px-0 py-2"
-      style={{ visibility: isOpen ? "hidden" : undefined }}
     >
       {isOpen ? (
         card
@@ -130,6 +122,6 @@ export default function DiseaseCard({ d, i }) {
           {card}
         </ViewTransition>
       )}
-    </motion.div>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { MotionConfig } from "framer-motion";
 
 import Navbar from "./Navbar";
 import { ThemeProvider } from "./ThemeContext";
@@ -14,15 +15,19 @@ export default function AppShell({ children, detail }) {
   useEffect(() => initViewportTracking(), []);
 
   return (
-    <ThemeProvider>
-      <div
-        className="relative flex min-h-screen w-full flex-row overflow-clip"
-        style={{ backgroundColor: "var(--background-color, transparent)" }}
-      >
-        <Navbar />
-        <main className="flex-1 max-lg:pb-[78px]">{children}</main>
-        {detail}
-      </div>
-    </ThemeProvider>
+    // reducedMotion="user" makes every framer-motion animation below respect
+    // prefers-reduced-motion; the view transitions do the same in globals.css.
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <div
+          className="relative flex min-h-screen w-full flex-row overflow-clip"
+          style={{ backgroundColor: "var(--background-color, transparent)" }}
+        >
+          <Navbar />
+          <main className="flex-1 max-lg:pb-[78px]">{children}</main>
+          {detail}
+        </div>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }

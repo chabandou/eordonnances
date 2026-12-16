@@ -7,7 +7,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Search from "../ui/search";
 
-import AnimatedTitle from "@/app/ui/diseases/AnimatedTitle";
 import AnimatedBackground from "@/app/ui/diseases/AnimatedBackground";
 import PageTransition from "@/app/ui/PageTransition";
 import { SITE_URL, sharedOpenGraph } from "@/app/libs/seo";
@@ -186,17 +185,21 @@ export default async function Page({ searchParams }) {
         />
 
         <div className="w-full lg:w-[52%] min-w-0 lg:min-w-[450px] p-8 lg:px-12 lg:py-20 flex flex-col justify-between relative overflow-hidden z-[2] text-[#0d2a27] min-h-[250px] lg:min-h-0">
-          {/* 
-            FadeContainer orchestrates the exit animation of the page content.
-            When a user clicks a card, this container fades out and moves up 
-            to clear the view for the expanding detail card.
-          */}
+          {/* The title used to be a framer-motion mount animation; <PageTransition> already
+              animates the whole page in, and a JS mount animation would be snapshotted
+              mid-flight. */}
           <div className="flex flex-col w-full">
-            <AnimatedTitle
-              specialty={specialty}
-              className="text-5xl lg:text-[clamp(2rem,5vw,3.5rem)] font-extrabold leading-[0.95] py-3 tracking-tight uppercase m-0 dark:text-white"
-            />
-            {/* <p className="text-xl font-medium mt-4 opacity-80">Base de données v2.4</p> */}
+            <h1 className="text-5xl lg:text-[clamp(2rem,5vw,3.5rem)] font-extrabold leading-[0.95] py-3 tracking-tight uppercase m-0 dark:text-white">
+              {specialty ? (
+                specialty
+              ) : (
+                <>
+                  Recherchez
+                  <br />
+                  des maladies
+                </>
+              )}
+            </h1>
           </div>
         </div>
 

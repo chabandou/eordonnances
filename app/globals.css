@@ -118,6 +118,41 @@ body {
   z-index: 1;
 }
 
+/* Home decorative shapes: settled state in CSS. framer-motion used to own it, but a JS mount
+   animation is captured by the view transition before it runs, so the two disagreed.
+   Entrance/exit are the .home-bg-* view transitions below. */
+.home-shape {
+  height: 300%;
+  width: 55%;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: rotate(15deg) scaleY(1.5);
+  clip-path: polygon(25% 0, 100% 0, 100% 100%, 0 100%);
+}
+.home-shape--back {
+  right: 10%;
+  background-color: var(--shape-bg-1);
+}
+.home-shape--front {
+  right: 0;
+  background-color: var(--shape-bg-2);
+}
+
+/* Research/specialty shapes: same idea. Colors are still animated by framer-motion on a
+   specialty change (in-page), geometry is CSS. */
+.specialty-shape {
+  width: 52%;
+  height: 100%;
+  top: 0;
+  clip-path: polygon(0 0, 85% 0, 100% 100%, 0 100%);
+}
+.specialty-shape--back {
+  left: 0;
+}
+.specialty-shape--front {
+  left: -10%;
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
@@ -186,29 +221,49 @@ input {
    so everything else (navbar...) simply updates in place. */
 :root {
   view-transition-name: none;
+  /* One clock for page transitions: exits leave fast, entrances wait for them. */
+  --vt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vt-exit: 0.25s;
+  --vt-enter: 0.4s;
+  --vt-enter-delay: 0.12s;
+  --vt-slow: 0.7s;
+}
+
+/* The overlay is a screenshot layer: without this, every click during the animation is lost. */
+::view-transition {
+  pointer-events: none;
 }
 
 ::view-transition-group(*) {
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: var(--vt-slow);
+  animation-timing-function: var(--vt-ease);
 }
 
 /* Page content (PageTransition) */
 ::view-transition-old(.page-exit) {
-  animation: 0.25s ease-in both vt-page-out;
+  animation: var(--vt-exit) ease-in both vt-page-out;
 }
 ::view-transition-new(.page-enter) {
-  animation: 0.4s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both vt-page-in;
+  animation: var(--vt-enter) var(--vt-enter-delay) var(--vt-ease) both vt-page-in;
 }
 
-/* Decorative shapes slide away (their entrance is a framer-motion mount animation) */
+/* Decorative shapes. Both directions are view transitions: no JS animation runs on mount,
+   so the snapshot the browser captures is always the settled page. */
+::view-transition-new(.home-bg-enter) {
+  transform-origin: left center;
+  animation: var(--vt-slow) var(--vt-ease) both vt-home-bg-in;
+}
 ::view-transition-old(.home-bg-exit) {
   transform-origin: left center;
-  animation: 0.7s cubic-bezier(0.22, 1, 0.36, 1) both vt-home-bg-out;
+  animation: var(--vt-slow) var(--vt-ease) both vt-home-bg-out;
+}
+::view-transition-new(.diseases-bg-enter) {
+  transform-origin: right center;
+  animation: var(--vt-slow) var(--vt-ease) both vt-diseases-bg-in;
 }
 ::view-transition-old(.diseases-bg-exit) {
   transform-origin: right center;
-  animation: 0.4s cubic-bezier(0.22, 1, 0.36, 1) both vt-diseases-bg-out;
+  animation: 0.4s var(--vt-ease) both vt-diseases-bg-out;
 }
 
 /* Disease detail overlay opened from the list */
@@ -266,8 +321,20 @@ input {
 @keyframes vt-page-out {
   to { opacity: 0; transform: translateY(-12px); }
 }
+@keyframes vt-home-bg-in {
+  from {
+    transform: translate(300px, 300px) rotate(55deg) scaleY(2);
+    clip-path: polygon(20% 5%, 100% 0, 100% 100%, 5% 95%);
+  }
+}
 @keyframes vt-home-bg-out {
   to { transform: translate(300px, 300px) rotate(40deg) scaleY(1.33); }
+}
+@keyframes vt-diseases-bg-in {
+  from {
+    transform: translate(-300px, 300px) rotate(-70deg) scaleY(2);
+    clip-path: polygon(0 0, 70% 5%, 85% 100%, 0 100%);
+  }
 }
 @keyframes vt-diseases-bg-out {
   to { transform: translate(-300px, 300px) rotate(-70deg) scaleY(2); }

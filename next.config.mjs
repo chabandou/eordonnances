@@ -14,8 +14,6 @@ const nextConfig = {
     agentUpgrade: 'security',
     // Enable optimized package imports
     optimizePackageImports: ['framer-motion', '@heroicons/react'],
-    // Enable View Transitions API for smooth page transitions
-    // viewTransition: true,
   },
 
   // Compression
