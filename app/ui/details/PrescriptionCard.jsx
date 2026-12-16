@@ -9,7 +9,7 @@ import { Suspense, use, useEffect, useRef } from "react";
  * Prescription card. Pass either `Rx` (already loaded) or `diseasePromise` (streamed from the
  * server): with a promise, the card frame renders immediately and only the medication list waits.
  */
-export default function PrescriptionCard({ Rx: medications, diseasePromise, specialty }) {
+export default function PrescriptionCard({ id, Rx: medications, diseasePromise, specialty }) {
     const scrollContainerRef = useRef(null);
 
     // Get specialty colors with pre-computed shading
@@ -73,7 +73,14 @@ export default function PrescriptionCard({ Rx: medications, diseasePromise, spec
                     <button disabled className="px-6 py-2 rounded-full text-gray-400 bg-gray-50 hover:bg-gray-100 transition-colors font-medium text-sm flex-1 sm:flex-none">
                         Modifier
                     </button>
-                    <button className="px-6 py-2 rounded-full bg-white border border-gray-200 text-gray-700 shadow-sm hover:shadow transition-shadow font-bold text-sm flex items-center justify-center gap-2 flex-1 sm:flex-none">
+                    {/* The print page is its own route (patient fields + print stylesheet), so it
+                        opens in a tab instead of navigating the prescription away. */}
+                    <a
+                        href={`/diseases/${id}/print`}
+                        target="_blank"
+                        rel="noopener"
+                        className="px-6 py-2 rounded-full bg-white border border-gray-200 text-gray-700 shadow-sm hover:shadow transition-shadow font-bold text-sm flex items-center justify-center gap-2 flex-1 sm:flex-none"
+                    >
                         <svg
                             className="w-4 h-4"
                             fill="none"
@@ -88,7 +95,7 @@ export default function PrescriptionCard({ Rx: medications, diseasePromise, spec
                             />
                         </svg>
                         Imprimer / Envoyer
-                    </button>
+                    </a>
                 </div>
             </div>
         </div>

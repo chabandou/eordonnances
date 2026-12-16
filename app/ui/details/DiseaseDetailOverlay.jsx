@@ -67,7 +67,7 @@ export default function DiseaseDetailOverlay({ id, diseasePromise }) {
               <StreamedDiagnostics diseasePromise={diseasePromise} />
             </Suspense>
           }
-          prescription={<PrescriptionCard diseasePromise={diseasePromise} specialty={specialty} />}
+          prescription={<PrescriptionCard id={id} diseasePromise={diseasePromise} specialty={specialty} />}
         />
       </div>
     </ViewTransition>

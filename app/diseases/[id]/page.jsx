@@ -81,7 +81,7 @@ export default async function DiseasePage({ params }) {
           }
           definition={<DiseaseDefinition definition={disease.definition} />}
           diagnostics={<DiagnosticsGrid Dx={Dx} />}
-          prescription={<PrescriptionCard Rx={Rx} specialty={specialtyName} />}
+          prescription={<PrescriptionCard id={id} Rx={Rx} specialty={specialtyName} />}
         />
       </div>
     </PageTransition>
