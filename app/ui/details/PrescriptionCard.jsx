@@ -2,7 +2,6 @@
 
 import Rx from "@/app/ui/icons/Rx";
 import { getMedData, normalizeRxSections } from "@/app/libs/rx";
-import { motion } from "framer-motion";
 import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import { Suspense, use, useEffect, useRef } from "react";
 
@@ -30,7 +29,7 @@ export default function PrescriptionCard({ Rx: medications, diseasePromise, spec
             className="bg-white shadow-xl w-full max-w-2xl h-full max-h-full flex flex-col relative overflow-hidden text-gray-800"
         >
             {/* Header */}
-            <motion.div animate={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 10 }} transition={{ duration: 0.5, delay: 0.3 }} className="flex items-start justify-between p-8 pb-6 border-b border-dashed border-gray-300 shrink-0">
+            <div className="flex items-start justify-between p-8 pb-6 border-b border-dashed border-gray-300 shrink-0">
                 <div className="flex items-center gap-4">
                     <div
                         className="p-3 rounded-2xl text-white transition-colors duration-300"
@@ -54,10 +53,10 @@ export default function PrescriptionCard({ Rx: medications, diseasePromise, spec
                     <p className="font-bold text-gray-800">Dr. Amari H.</p>
                     <p className="text-xs text-gray-400">Lic. #849302-AZ</p>
                 </div>
-            </motion.div>
+            </div>
 
             {/* Medication List Section - Scrollable */}
-            <motion.div ref={scrollContainerRef} animate={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 10 }} transition={{ duration: 0.5, delay: 0.3 }} className="flex-1 overflow-y-auto px-8 py-6 space-y-8 scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
+            <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-8 py-6 space-y-8 scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
                 {diseasePromise ? (
                     <Suspense fallback={<MedicationListSkeleton />}>
                         <StreamedMedicationList diseasePromise={diseasePromise} containerRef={scrollContainerRef} />
@@ -65,10 +64,10 @@ export default function PrescriptionCard({ Rx: medications, diseasePromise, spec
                 ) : (
                     <MedicationList medications={medications} containerRef={scrollContainerRef} />
                 )}
-            </motion.div>
+            </div>
 
             {/* Footer / Actions - Fixed at bottom of card */}
-            <motion.div animate={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 10 }} transition={{ duration: 0.5, delay: 0.3 }} className="p-8 pt-6 border-t border-dashed border-gray-300 flex flex-col sm:flex-row justify-end items-center gap-4 shrink-0 bg-white z-10">
+            <div className="p-8 pt-6 border-t border-dashed border-gray-300 flex flex-col sm:flex-row justify-end items-center gap-4 shrink-0 bg-white z-10">
                 {/* Buttons */}
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                     <button disabled className="px-6 py-2 rounded-full text-gray-400 bg-gray-50 hover:bg-gray-100 transition-colors font-medium text-sm flex-1 sm:flex-none">
@@ -91,7 +90,7 @@ export default function PrescriptionCard({ Rx: medications, diseasePromise, spec
                         Imprimer / Envoyer
                     </button>
                 </div>
-            </motion.div>
+            </div>
         </div>
     );
 }
