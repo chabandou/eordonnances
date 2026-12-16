@@ -9,11 +9,13 @@ import { sanitizeDiseaseData } from "@/app/libs/validation/sanitize";
 import { VALID_SPECIALTIES } from "@/app/libs/validation/schemas";
 import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import DetailsBackground from "@/app/ui/details/DetailsBackground";
+import rowStyles from "./DiseaseForm.module.css";
 
 export default function DiseaseForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false); // Success state
   const [submitError, setSubmitError] = useState(null);
+  const [leavingRows, setLeavingRows] = useState([]);
   const scrollContainerRef = useRef(null);
 
   // Form setup
@@ -40,6 +42,29 @@ export default function DiseaseForm() {
     name: "Rx",
     control,
   });
+
+  // Read by the removal timer below, so it removes the row that was clicked even if the
+  // array shifted in the meantime.
+  const liveFields = useRef(fields);
+  useEffect(() => {
+    liveFields.current = fields;
+  }, [fields]);
+
+  // CSS can animate a row appearing (@starting-style) but not one unmounting, so the row is
+  // held until its collapse is over. 220ms > the 200ms transition in the module.
+  const removeRow = (index) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      remove(index);
+      return;
+    }
+    const { id } = fields[index];
+    setLeavingRows((ids) => [...ids, id]);
+    setTimeout(() => {
+      const at = liveFields.current.findIndex((field) => field.id === id);
+      if (at >= 0) remove(at);
+      setLeavingRows((ids) => ids.filter((leavingId) => leavingId !== id));
+    }, 220);
+  };
 
   // Watch specialty to update theme colors dynamically
   const selectedSpecialty = watch("specialty");
@@ -207,69 +232,72 @@ export default function DiseaseForm() {
                 {fields.map((field, index) => (
                   <div
                     key={field.id}
-                    className="relative p-5 rounded-2xl bg-gray-50/50 border border-gray-100 group hover:border-gray-200 transition-colors"
+                    className={rowStyles.row}
+                    data-leaving={leavingRows.includes(field.id)}
                   >
-                    {/* Remove Button */}
-                    {index > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => remove(index)}
-                        className="absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors"
-                      >
-                        <TrashIcon className="w-5 h-5" />
-                      </button>
-                    )}
+                    <div className="relative p-5 rounded-2xl bg-gray-50/50 border border-gray-100 group hover:border-gray-200">
+                      {/* Remove Button */}
+                      {index > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => removeRow(index)}
+                          className="absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors"
+                        >
+                          <TrashIcon className="w-5 h-5" />
+                        </button>
+                      )}
 
-                    <div className="grid grid-cols-1 gap-4">
-                      {/* Line 1: Med Name & Quantity */}
-                      <div className="flex gap-4">
-                        <div className="flex-grow flex flex-col gap-1">
-                          <label className="text-xs font-bold text-gray-500 uppercase">Médicament</label>
+                      <div className="grid grid-cols-1 gap-4">
+                        {/* Line 1: Med Name & Quantity */}
+                        <div className="flex gap-4">
+                          <div className="flex-grow flex flex-col gap-1">
+                            <label className="text-xs font-bold text-gray-500 uppercase">Médicament</label>
+                            <input
+                              {...register(`Rx.${index}.mdc`, { required: "Requis" })}
+                              placeholder="Nom du médicament"
+                              className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 font-bold text-gray-800 placeholder:text-gray-300 transition-colors"
+                              style={{ '--brand-color': darker }}
+                            />
+                            {errors.Rx?.[index]?.mdc && <p className="text-red-500 text-[10px]">{errors.Rx[index].mdc.message}</p>}
+                          </div>
+                          <div className="w-1/3 flex flex-col gap-1">
+                            <label className="text-xs font-bold text-gray-500 uppercase">Qté</label>
+                            <input
+                              {...register(`Rx.${index}.quantity`, { required: "Requis" })}
+                              placeholder="Ex: 1 fl"
+                              className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 font-bold text-gray-800 placeholder:text-gray-300 text-right transition-colors"
+                              style={{ '--brand-color': darker }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Line 2: Dosage */}
+                        <div className="flex flex-col gap-1">
+                          <label className="text-xs font-bold text-gray-500 uppercase">Dosage / Posologie</label>
                           <input
-                            {...register(`Rx.${index}.mdc`, { required: "Requis" })}
-                            placeholder="Nom du médicament"
-                            className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 font-bold text-gray-800 placeholder:text-gray-300 transition-colors"
+                            {...register(`Rx.${index}.dosage`, { required: "Requis" })}
+                            placeholder="Ex: 1 application le soir"
+                            className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 text-sm font-medium text-gray-600 placeholder:text-gray-300 transition-colors"
                             style={{ '--brand-color': darker }}
                           />
-                          {errors.Rx?.[index]?.mdc && <p className="text-red-500 text-[10px]">{errors.Rx[index].mdc.message}</p>}
                         </div>
-                        <div className="w-1/3 flex flex-col gap-1">
-                          <label className="text-xs font-bold text-gray-500 uppercase">Qté</label>
+
+                        {/* Line 3: Instructions */}
+                        <div className="flex flex-col gap-1">
+                          <label className="text-xs font-bold text-gray-500 uppercase">Instructions (Facultatif)</label>
                           <input
-                            {...register(`Rx.${index}.quantity`, { required: "Requis" })}
-                            placeholder="Ex: 1 fl"
-                            className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 font-bold text-gray-800 placeholder:text-gray-300 text-right transition-colors"
+                            {...register(`Rx.${index}.instructions`)}
+                            placeholder="Instructions spécifiques..."
+                            className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 text-sm font-normal text-gray-500 placeholder:text-gray-300 italic transition-colors"
                             style={{ '--brand-color': darker }}
                           />
                         </div>
                       </div>
 
-                      {/* Line 2: Dosage */}
-                      <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-gray-500 uppercase">Dosage / Posologie</label>
-                        <input
-                          {...register(`Rx.${index}.dosage`, { required: "Requis" })}
-                          placeholder="Ex: 1 application le soir"
-                          className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 text-sm font-medium text-gray-600 placeholder:text-gray-300 transition-colors"
-                          style={{ '--brand-color': darker }}
-                        />
+                      {/* Number badge */}
+                      <div className="absolute -left-3 top-6 bg-white border border-gray-100 text-gray-400 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-sm">
+                        {index + 1}
                       </div>
-
-                      {/* Line 3: Instructions */}
-                      <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-gray-500 uppercase">Instructions (Facultatif)</label>
-                        <input
-                          {...register(`Rx.${index}.instructions`)}
-                          placeholder="Instructions spécifiques..."
-                          className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 text-sm font-normal text-gray-500 placeholder:text-gray-300 italic transition-colors"
-                          style={{ '--brand-color': darker }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Number badge */}
-                    <div className="absolute -left-3 top-6 bg-white border border-gray-100 text-gray-400 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-sm">
-                      {index + 1}
                     </div>
                   </div>
                   ))}

@@ -1,0 +1,54 @@
+/* One medication row. The collapse is a grid track going 1fr -> 0fr: `height: auto` cannot be
+   transitioned from an explicit 0, and the row's own padding would floor it above 0 anyway, so
+   the padded box is the grid child and gives up its padding while it collapses.
+   The first row never animates: it is what the page mounts with, and a page transition would
+   snapshot it half-open. */
+.row {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.row > * {
+  min-height: 0;
+  overflow: clip;
+  /* The row's number badge sits outside its box (-left-3), so the clip box has to be bigger. */
+  overflow-clip-margin: 1rem;
+  transition:
+    padding-block 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.row:not(:first-child) {
+  transition:
+    grid-template-rows 0.2s ease,
+    opacity 0.2s ease;
+}
+
+@starting-style {
+  .row:not(:first-child) {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  .row:not(:first-child) > * {
+    padding-block: 0;
+  }
+}
+
+/* DiseaseForm holds the row mounted until the collapse is over (see removeRow). */
+.row[data-leaving="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.row[data-leaving="true"] > * {
+  padding-block: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .row > * {
+    transition: none;
+  }
+}
