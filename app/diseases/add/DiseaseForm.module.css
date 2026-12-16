@@ -18,20 +18,21 @@
     border-color 0.2s ease;
 }
 
+/* An added row takes its height at once and is revealed into it, rather than growing the
+   track: a panel that is still resizing snaps any scroll it is asked to start in the same
+   frame, so the scroll could not run alongside the opening. */
 .row:not(:first-child) {
+  clip-path: inset(-1rem);
   transition:
-    grid-template-rows 0.2s ease,
-    opacity 0.2s ease;
+    clip-path 0.2s ease,
+    opacity 0.2s ease,
+    grid-template-rows 0.2s ease;
 }
 
 @starting-style {
   .row:not(:first-child) {
-    grid-template-rows: 0fr;
+    clip-path: inset(0 -1rem 100% -1rem);
     opacity: 0;
-  }
-
-  .row:not(:first-child) > * {
-    padding-block: 0;
   }
 }
 

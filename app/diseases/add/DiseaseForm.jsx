@@ -56,15 +56,23 @@ export default function DiseaseForm() {
   }, [fields]);
 
   // The rows live in the scrolling panel and the add button sits under them, so a row can open
-  // out of view. Scrolls whichever row is at `index`, or the last one when that is past the end.
-  const scrollToRow = (index, block = "nearest") =>
+  // out of view. Scrolls the row at `index`, or the last one when that is past the end.
+  const scrollToRow = (index) =>
     requestAnimationFrame(() => {
       const rows = scrollContainerRef.current?.querySelectorAll("[data-field-id]");
       if (!rows?.length) return;
       rows[Math.min(index, rows.length - 1)].scrollIntoView({
         behavior: prefersReducedMotion() ? "auto" : "smooth",
-        block,
+        block: "nearest",
       });
+    });
+
+  // Puts the caret in the added row without letting the browser jump the panel to it.
+  const focusRow = (index) =>
+    requestAnimationFrame(() => {
+      const rows = scrollContainerRef.current?.querySelectorAll("[data-field-id]");
+      if (!rows?.length) return;
+      rows[Math.min(index, rows.length - 1)]?.querySelector("input")?.focus({ preventScroll: true });
     });
 
   // CSS can animate a row appearing (@starting-style) but not one unmounting, so the row is
@@ -325,9 +333,12 @@ export default function DiseaseForm() {
                 <button
                   type="button"
                   onClick={() => {
-                    append({ mdc: "", dosage: "", quantity: "", instructions: "" });
-                    // Waits for the row to finish opening, otherwise it scrolls to a 0px box.
-                    setTimeout(() => scrollToRow(fields.length, "center"), ROW_TRANSITION_MS);
+                    // shouldFocus: false — append() focuses the new field, and that focus jumps
+                    // the panel to it instantly. Focused below instead, without scrolling.
+                    append({ mdc: "", dosage: "", quantity: "", instructions: "" }, { shouldFocus: false });
+                    focusRow(fields.length);
+                    // The row already occupies its height, so this runs with the reveal.
+                    scrollToRow(fields.length);
                   }}
                   className="w-full py-3 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 font-bold text-sm hover:border-gray-300 hover:text-gray-600 hover:bg-gray-100 transition-all flex items-center justify-center gap-2"
                 >
