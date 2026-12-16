@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { VirtuosoGrid } from "react-virtuoso";
-// import { LayoutGroup } from "framer-motion"; // Removed unused import
 import DiseaseCard from "./DiseaseCard";
 import { getDiseasesWithCountAction } from "@/app/actions/diseaseActions";
 import styles from "./CardsWithSpecialty.module.css";

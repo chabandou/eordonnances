@@ -13,7 +13,7 @@ const nextConfig = {
     // Take security releases only when upgrading Next.js automatically
     agentUpgrade: 'security',
     // Enable optimized package imports
-    optimizePackageImports: ['framer-motion', '@heroicons/react'],
+    optimizePackageImports: ['@heroicons/react'],
   },
 
   // Compression

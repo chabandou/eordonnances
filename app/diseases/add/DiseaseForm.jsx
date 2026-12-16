@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from "react";
 import clsx from "clsx";
 import { useForm, useFieldArray } from "react-hook-form";
 import { TrashIcon, PlusCircleIcon, ChevronDoubleRightIcon, ExclamationCircleIcon, DocumentPlusIcon } from "@heroicons/react/24/outline";
-import { motion, AnimatePresence } from "framer-motion";
 import { TrashIcon as TrashIconSolid } from "@heroicons/react/24/solid";
 import { sanitizeDiseaseData } from "@/app/libs/validation/sanitize";
 import { VALID_SPECIALTIES } from "@/app/libs/validation/schemas";
@@ -205,80 +204,75 @@ export default function DiseaseForm() {
 
               {/* SECTION: ORDONNANCE (Rx) */}
               <div className="space-y-6">
-                <AnimatePresence initial={false}>
-                  {fields.map((field, index) => (
-                    <motion.div
-                      key={field.id}
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="relative p-5 rounded-2xl bg-gray-50/50 border border-gray-100 group hover:border-gray-200 transition-colors"
-                    >
-                      {/* Remove Button */}
-                      {index > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => remove(index)}
-                          className="absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors"
-                        >
-                          <TrashIcon className="w-5 h-5" />
-                        </button>
-                      )}
+                {fields.map((field, index) => (
+                  <div
+                    key={field.id}
+                    className="relative p-5 rounded-2xl bg-gray-50/50 border border-gray-100 group hover:border-gray-200 transition-colors"
+                  >
+                    {/* Remove Button */}
+                    {index > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => remove(index)}
+                        className="absolute top-4 right-4 text-gray-300 hover:text-red-500 transition-colors"
+                      >
+                        <TrashIcon className="w-5 h-5" />
+                      </button>
+                    )}
 
-                      <div className="grid grid-cols-1 gap-4">
-                        {/* Line 1: Med Name & Quantity */}
-                        <div className="flex gap-4">
-                          <div className="flex-grow flex flex-col gap-1">
-                            <label className="text-xs font-bold text-gray-500 uppercase">Médicament</label>
-                            <input
-                              {...register(`Rx.${index}.mdc`, { required: "Requis" })}
-                              placeholder="Nom du médicament"
-                              className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 font-bold text-gray-800 placeholder:text-gray-300 transition-colors"
-                              style={{ '--brand-color': darker }}
-                            />
-                            {errors.Rx?.[index]?.mdc && <p className="text-red-500 text-[10px]">{errors.Rx[index].mdc.message}</p>}
-                          </div>
-                          <div className="w-1/3 flex flex-col gap-1">
-                            <label className="text-xs font-bold text-gray-500 uppercase">Qté</label>
-                            <input
-                              {...register(`Rx.${index}.quantity`, { required: "Requis" })}
-                              placeholder="Ex: 1 fl"
-                              className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 font-bold text-gray-800 placeholder:text-gray-300 text-right transition-colors"
-                              style={{ '--brand-color': darker }}
-                            />
-                          </div>
-                        </div>
-
-                        {/* Line 2: Dosage */}
-                        <div className="flex flex-col gap-1">
-                          <label className="text-xs font-bold text-gray-500 uppercase">Dosage / Posologie</label>
+                    <div className="grid grid-cols-1 gap-4">
+                      {/* Line 1: Med Name & Quantity */}
+                      <div className="flex gap-4">
+                        <div className="flex-grow flex flex-col gap-1">
+                          <label className="text-xs font-bold text-gray-500 uppercase">Médicament</label>
                           <input
-                            {...register(`Rx.${index}.dosage`, { required: "Requis" })}
-                            placeholder="Ex: 1 application le soir"
-                            className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 text-sm font-medium text-gray-600 placeholder:text-gray-300 transition-colors"
+                            {...register(`Rx.${index}.mdc`, { required: "Requis" })}
+                            placeholder="Nom du médicament"
+                            className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 font-bold text-gray-800 placeholder:text-gray-300 transition-colors"
                             style={{ '--brand-color': darker }}
                           />
+                          {errors.Rx?.[index]?.mdc && <p className="text-red-500 text-[10px]">{errors.Rx[index].mdc.message}</p>}
                         </div>
-
-                        {/* Line 3: Instructions */}
-                        <div className="flex flex-col gap-1">
-                          <label className="text-xs font-bold text-gray-500 uppercase">Instructions (Facultatif)</label>
+                        <div className="w-1/3 flex flex-col gap-1">
+                          <label className="text-xs font-bold text-gray-500 uppercase">Qté</label>
                           <input
-                            {...register(`Rx.${index}.instructions`)}
-                            placeholder="Instructions spécifiques..."
-                            className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 text-sm font-normal text-gray-500 placeholder:text-gray-300 italic transition-colors"
+                            {...register(`Rx.${index}.quantity`, { required: "Requis" })}
+                            placeholder="Ex: 1 fl"
+                            className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 font-bold text-gray-800 placeholder:text-gray-300 text-right transition-colors"
                             style={{ '--brand-color': darker }}
                           />
                         </div>
                       </div>
 
-                      {/* Number badge */}
-                      <div className="absolute -left-3 top-6 bg-white border border-gray-100 text-gray-400 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-sm">
-                        {index + 1}
+                      {/* Line 2: Dosage */}
+                      <div className="flex flex-col gap-1">
+                        <label className="text-xs font-bold text-gray-500 uppercase">Dosage / Posologie</label>
+                        <input
+                          {...register(`Rx.${index}.dosage`, { required: "Requis" })}
+                          placeholder="Ex: 1 application le soir"
+                          className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 text-sm font-medium text-gray-600 placeholder:text-gray-300 transition-colors"
+                          style={{ '--brand-color': darker }}
+                        />
                       </div>
-                    </motion.div>
+
+                      {/* Line 3: Instructions */}
+                      <div className="flex flex-col gap-1">
+                        <label className="text-xs font-bold text-gray-500 uppercase">Instructions (Facultatif)</label>
+                        <input
+                          {...register(`Rx.${index}.instructions`)}
+                          placeholder="Instructions spécifiques..."
+                          className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 text-sm font-normal text-gray-500 placeholder:text-gray-300 italic transition-colors"
+                          style={{ '--brand-color': darker }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Number badge */}
+                    <div className="absolute -left-3 top-6 bg-white border border-gray-100 text-gray-400 text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-sm">
+                      {index + 1}
+                    </div>
+                  </div>
                   ))}
-                </AnimatePresence>
 
                 <button
                   type="button"
@@ -297,38 +291,30 @@ export default function DiseaseForm() {
                 {fields.length} médicament(s)
               </div>
 
-              <AnimatePresence mode="wait">
-                {isSuccess ? (
-                  <motion.div
-                    key="success-message"
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="flex items-center gap-2 px-6 py-3 rounded-full bg-green-500 text-white font-bold shadow-lg"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
-                    <span>ENREGISTRÉ !</span>
-                  </motion.div>
-                ) : (
-                  <motion.button
-                    key="submit-button"
-                    type="submit"
-                    disabled={isSubmitting}
-                    whileHover={{ scale: 1.05, boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)" }}
-                    whileTap={{ scale: 0.95 }}
-                    className="px-8 py-3 rounded-full text-white font-bold shadow-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                    style={{ backgroundColor: darker }}
-                  >
-                    {isSubmitting ? (
-                      <span>Enregistrement...</span>
-                    ) : (
-                      <>
-                        <span>ENREGISTRER</span>
-                        <ChevronDoubleRightIcon className="w-4 h-4" />
-                      </>
+              {isSuccess ? (
+                <div
+                  className="flex items-center gap-2 px-6 py-3 rounded-full bg-green-500 text-white font-bold shadow-lg"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
+                  <span>ENREGISTRÉ !</span>
+                </div>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-8 py-3 rounded-full text-white font-bold shadow-md flex items-center gap-2 transition-transform hover:scale-105 active:scale-95 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  style={{ backgroundColor: darker }}
+                >
+                  {isSubmitting ? (
+                    <span>Enregistrement...</span>
+                  ) : (
+                    <>
+                      <span>ENREGISTRER</span>
+                      <ChevronDoubleRightIcon className="w-4 h-4" />
+                    </>
                     )}
-                  </motion.button>
+                  </button>
                 )}
-              </AnimatePresence>
             </div>
           </div>
         </div>

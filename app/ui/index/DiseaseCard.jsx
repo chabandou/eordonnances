@@ -1,23 +1,20 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ViewTransition, useMemo, useRef } from "react";
+import { ViewTransition, useMemo } from "react";
 import clsx from "clsx";
 import styles from "./DiseaseCard.module.css";
 import SpecialtyIcon from "../SpecialtyIcon";
 import LinkPendingBar from "../LinkPendingBar";
 import { getSpecialtyColors } from "@/app/libs/specialties";
 import { getSpecialtyName } from "@/app/libs/specialtyName";
-import { EASINGS } from "@/app/libs/easings";
 import { rememberDiseasePreview } from "../details/diseasePreview";
+import useInViewOnce from "@/app/libs/useInViewOnce";
 import {
   diseaseCardTransitionName,
   diseaseTitleTransitionName,
 } from "../details/DiseaseDetailView";
-
-const MotionLink = motion.create(Link);
 
 // Stable pseudo-score in [74, 99] from the disease id (replaces Math.random during render)
 function getMatchScore(id) {
@@ -28,8 +25,7 @@ function getMatchScore(id) {
 
 // Props: d = disease object, i = index for staggered animation
 export default function DiseaseCard({ d, i }) {
-  const inViewRef = useRef(null);
-  const isInView = useInView(inViewRef, { once: true, margin: "-50px" });
+  const [inViewRef, isInView] = useInViewOnce();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -52,7 +48,7 @@ export default function DiseaseCard({ d, i }) {
   const title = <h2 className={styles.title}>{d.disease.name}</h2>;
 
   const card = (
-    <MotionLink
+    <Link
       href={href}
       scroll={false}
       onClick={() =>
@@ -61,10 +57,6 @@ export default function DiseaseCard({ d, i }) {
           specialty: specialtyName,
         })
       }
-      whileHover={{ x: -12 }}
-      transition={{
-        x: { type: "tween", duration: 0.3, ease: EASINGS.easeOutBack },
-      }}
       className={clsx(styles.card, "group", "cursor-pointer", "text-left")}
       style={{
         "--g1": colors.g1,
@@ -96,7 +88,7 @@ export default function DiseaseCard({ d, i }) {
 
       <div className={styles.tail}>{matchScore}%</div>
       <LinkPendingBar />
-    </MotionLink>
+    </Link>
   );
 
   return (

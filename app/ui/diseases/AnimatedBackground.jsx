@@ -1,38 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ViewTransition } from "react";
 import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import { useTheme } from "@/app/ui/ThemeContext";
-import { EASINGS, DURATIONS } from "@/app/libs/easings";
 
-// Colors ease both ways so returning from a prescription doesn't read as a snap. Geometry is
-// CSS (.specialty-shape): framer must not animate anything the browser snapshots on mount.
-const colorTransition = {
-  backgroundColor: { duration: DURATIONS.colorMorph, ease: EASINGS.inOutCubic },
-  filter: { duration: DURATIONS.colorMorph, ease: EASINGS.inOutCubic },
-};
-
-// Static variants that accept custom props for dynamic values
-// This ensures the variant objects never change, preventing Framer Motion resets
-// initial and animate match, so mounting does not animate; a specialty change animates the color.
-const backVariants = {
-  initial: ({ backgroundColor, filter }) => ({ backgroundColor, filter }),
-  animate: ({ backgroundColor, filter }) => ({
-    backgroundColor,
-    filter,
-    transition: colorTransition,
-  }),
-};
-
-const frontVariants = {
-  initial: ({ backgroundColor, filter }) => ({ backgroundColor, filter }),
-  animate: ({ backgroundColor, filter }) => ({
-    backgroundColor,
-    filter,
-    transition: colorTransition,
-  }),
-};
+// A specialty change (in-page) morphs the colors. CSS does that natively; nothing here may
+// animate on mount, because the browser snapshots the page before JS animations have run.
+const COLOR_MORPH = "0.7s cubic-bezier(0.645, 0.045, 0.355, 1)";
 
 export default function AnimatedBackground({ specialty, className }) {
   const { theme } = useTheme();
@@ -50,29 +24,28 @@ export default function AnimatedBackground({ specialty, className }) {
     ? "brightness(0.6) saturate(1.1)"
     : "brightness(1) saturate(1)";
 
-  // Colors are animated by framer-motion (in-page specialty change); geometry is CSS
-  // (.specialty-shape). Enter/exit are the .diseases-bg-* view transitions, one per shape so
-  // each slides in/out on its own.
+  // Geometry is CSS (.specialty-shape), color is a CSS transition, enter/exit are the
+  // .diseases-bg-* view transitions (one per shape so each slides in/out on its own).
+  const shapeStyle = (backgroundColor) => ({
+    pointerEvents: "none",
+    position: "absolute",
+    backgroundColor,
+    filter,
+    transition: `background-color ${COLOR_MORPH}, filter ${COLOR_MORPH}`,
+  });
+
   return (
     <>
       <ViewTransition default="none" enter="diseases-bg-enter" exit="diseases-bg-exit">
-        <motion.div
+        <div
           className={`${className} specialty-shape specialty-shape--back`}
-          initial="initial"
-          custom={{ backgroundColor: bgBack, filter }}
-          animate="animate"
-          variants={backVariants}
-          style={{ pointerEvents: "none", position: "absolute" }}
+          style={shapeStyle(bgBack)}
         />
       </ViewTransition>
       <ViewTransition default="none" enter="diseases-bg-enter" exit="diseases-bg-exit">
-        <motion.div
+        <div
           className={`${className} specialty-shape specialty-shape--front`}
-          initial="initial"
-          custom={{ backgroundColor: bgFront, filter }}
-          animate="animate"
-          variants={frontVariants}
-          style={{ pointerEvents: "none", position: "absolute" }}
+          style={shapeStyle(bgFront)}
         />
       </ViewTransition>
     </>

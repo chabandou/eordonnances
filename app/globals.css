@@ -346,6 +346,16 @@ input {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Everything outside view transitions. Framer's MotionConfig used to cover the JS
+     animations these replace; 0.01ms rather than `none` keeps transitionend firing. */
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
