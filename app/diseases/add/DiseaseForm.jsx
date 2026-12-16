@@ -11,6 +11,11 @@ import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import DetailsBackground from "@/app/ui/details/DetailsBackground";
 import rowStyles from "./DiseaseForm.module.css";
 
+// Must stay just above the 0.2s row transition in DiseaseForm.module.css.
+const ROW_TRANSITION_MS = 220;
+const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export default function DiseaseForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false); // Success state
@@ -50,11 +55,24 @@ export default function DiseaseForm() {
     liveFields.current = fields;
   }, [fields]);
 
+  // The rows live in the scrolling panel and the add button sits under them, so a row can open
+  // out of view. Scrolls whichever row is at `index`, or the last one when that is past the end.
+  const scrollToRow = (index, block = "nearest") =>
+    requestAnimationFrame(() => {
+      const rows = scrollContainerRef.current?.querySelectorAll("[data-field-id]");
+      if (!rows?.length) return;
+      rows[Math.min(index, rows.length - 1)].scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block,
+      });
+    });
+
   // CSS can animate a row appearing (@starting-style) but not one unmounting, so the row is
-  // held until its collapse is over. 220ms > the 200ms transition in the module.
+  // held until its collapse is over.
   const removeRow = (index) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       remove(index);
+      scrollToRow(index);
       return;
     }
     const { id } = fields[index];
@@ -63,7 +81,8 @@ export default function DiseaseForm() {
       const at = liveFields.current.findIndex((field) => field.id === id);
       if (at >= 0) remove(at);
       setLeavingRows((ids) => ids.filter((leavingId) => leavingId !== id));
-    }, 220);
+      scrollToRow(Math.max(at, 0));
+    }, ROW_TRANSITION_MS);
   };
 
   // Watch specialty to update theme colors dynamically
@@ -233,6 +252,7 @@ export default function DiseaseForm() {
                   <div
                     key={field.id}
                     className={rowStyles.row}
+                    data-field-id={field.id}
                     data-leaving={leavingRows.includes(field.id)}
                   >
                     <div className="relative p-5 rounded-2xl bg-gray-50/50 border border-gray-100 group hover:border-gray-200">
@@ -304,7 +324,11 @@ export default function DiseaseForm() {
 
                 <button
                   type="button"
-                  onClick={() => append({ mdc: "", dosage: "", quantity: "", instructions: "" })}
+                  onClick={() => {
+                    append({ mdc: "", dosage: "", quantity: "", instructions: "" });
+                    // Waits for the row to finish opening, otherwise it scrolls to a 0px box.
+                    setTimeout(() => scrollToRow(fields.length, "center"), ROW_TRANSITION_MS);
+                  }}
                   className="w-full py-3 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 font-bold text-sm hover:border-gray-300 hover:text-gray-600 hover:bg-gray-100 transition-all flex items-center justify-center gap-2"
                 >
                   <PlusCircleIcon className="w-5 h-5" />
