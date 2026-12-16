@@ -26,7 +26,7 @@ export default function PrescriptionCard({ id, Rx: medications, diseasePromise, 
             style={{
                 borderRadius: "1.5rem",
             }}
-            className="bg-white shadow-xl w-full max-w-2xl h-full max-h-full flex flex-col relative overflow-hidden text-gray-800"
+            className="bg-[var(--rx-surface)] shadow-xl w-full max-w-2xl h-full max-h-full flex flex-col relative overflow-hidden text-gray-800"
         >
             {/* Header */}
             <div className="flex items-start justify-between p-8 pb-6 border-b border-dashed border-gray-300 shrink-0">
@@ -67,7 +67,7 @@ export default function PrescriptionCard({ id, Rx: medications, diseasePromise, 
             </div>
 
             {/* Footer / Actions - Fixed at bottom of card */}
-            <div className="p-8 pt-6 border-t border-dashed border-gray-300 flex flex-col sm:flex-row justify-end items-center gap-4 shrink-0 bg-white z-10">
+            <div className="p-8 pt-6 border-t border-dashed border-gray-300 flex flex-col sm:flex-row justify-end items-center gap-4 shrink-0 bg-[var(--rx-surface)] z-10">
                 {/* Buttons */}
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                     <button disabled className="px-6 py-2 rounded-full text-gray-400 bg-gray-50 hover:bg-gray-100 transition-colors font-medium text-sm flex-1 sm:flex-none">

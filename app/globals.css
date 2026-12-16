@@ -9,6 +9,9 @@
   /* Slightly greyish background for light mode */
   --background-color: #f3f4f6;
   --card-color: hsl(0, 0%, 98%);
+  /* PrescriptionCard's surface. The card <-> preview morph paints this colour behind the
+     morphing box too, so both must stay the same value. */
+  --rx-surface: #ffffff;
   --text-color: hsl(0, 20%, 14%);
   --text-color-secondary: #4a5568;
   --border: hsl(0, 0%, 90%);
@@ -292,10 +295,10 @@ input {
 }
 /* The outgoing bitmap is hidden on purpose: the pill's own contents (name, score) would sit at
    pill scale inside the growing box as a ghost pill, and the name would appear twice while its
-   shared element is morphing. Painting the pair white gives the growing box a surface instead
-   of two overlapping screenshots. */
+   shared element is morphing. Painting the pair with the card's own surface gives the growing
+   box a background instead of two overlapping screenshots. */
 ::view-transition-image-pair(.disease-card) {
-  background: #fff;
+  background: var(--rx-surface);
 }
 ::view-transition-new(.disease-card) {
   width: 100%;
