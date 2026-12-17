@@ -242,6 +242,34 @@ input {
   animation-timing-function: var(--vt-ease);
 }
 
+/* Paint order inside the overlay. Everything captured is drawn above the live page, so the
+   order the page had is lost unless it is restated here: shapes at the bottom, page content
+   above them, the detail overlay above that, shared elements (10, below), then the navbar.
+   The shapes used to sweep over the cards and the live navbar while they animated in. */
+::view-transition-group(.home-bg-enter),
+::view-transition-group(.home-bg-exit),
+::view-transition-group(.diseases-bg-enter),
+::view-transition-group(.diseases-bg-exit) {
+  z-index: 0;
+}
+::view-transition-group(.page-enter),
+::view-transition-group(.page-exit) {
+  z-index: 1;
+}
+::view-transition-group(.detail-enter),
+::view-transition-group(.detail-exit) {
+  z-index: 2;
+}
+/* The navbar is fixed and shared by every page, so it must be captured to stay on top of the
+   overlay: anything not captured stays under it, and the shapes would cover it. The name lives
+   here rather than in Navbar.module.css because CSS Modules localises the value. */
+nav {
+  view-transition-name: navbar;
+}
+::view-transition-group(navbar) {
+  z-index: 20;
+}
+
 /* Page content (PageTransition) */
 ::view-transition-old(.page-exit) {
   animation: var(--vt-exit) ease-in both vt-page-out;
