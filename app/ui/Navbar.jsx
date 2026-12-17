@@ -66,13 +66,30 @@ function NavLink({ href, title, icon }) {
   const pathname = usePathname();
   const router = useRouter();
   const isActive = pathname === href;
+  // Hover is JS-owned because a view transition clears :hover, which would collapse the label
+  // and resize the captured navbar mid-transition.
+  const [isHovered, setIsHovered] = useState(false);
+  const linkRef = useRef(null);
+
+  useEffect(() => {
+    const sync = (e) => {
+      if (document.documentElement.matches(":active-view-transition")) return;
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const next = !!under && !!linkRef.current?.contains(under);
+      setIsHovered((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener("pointermove", sync);
+    return () => window.removeEventListener("pointermove", sync);
+  }, []);
 
   return (
     <Link
+      ref={linkRef}
       href={href}
       className={clsx(
         styles.navLink,
-        isActive && styles.active
+        isActive && styles.active,
+        isHovered && styles.hovered
       )}
       onMouseEnter={() => router.prefetch(href)}
     >
