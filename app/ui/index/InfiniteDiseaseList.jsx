@@ -83,6 +83,7 @@ export default function InfiniteDiseaseList({ initialDiseases, q, specialty, ini
         <VirtuosoGrid
           style={{ height: gridHeight ?? "100%" }}
           data={diseases}
+          initialItemCount={diseases.length}
           endReached={loadMore}
           // Preserve the original grid layouts
           listClassName={clsx(

@@ -1,6 +1,5 @@
 import SpecialtyCards from "./ui/SpecialtyCards";
 import HomeBackground from "./ui/HomeBackground";
-import PageTransition from "./ui/PageTransition";
 import { DEFAULT_TITLE, SITE_NAME, SITE_URL, sharedOpenGraph } from "./libs/seo";
 
 export const dynamic = 'force-static';
@@ -56,13 +55,11 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <HomeBackground />
-      <PageTransition>
-        {/* No background colour: the app shell paints it, and an opaque layer here would hide
-            the background shapes while the page snapshot is in the transition overlay. */}
-        <main className="relative min-h-screen w-full flex flex-col justify-center items-center overflow-x-hidden p-4">
-          <SpecialtyCards />
-        </main>
-      </PageTransition>
+      {/* No background colour: the app shell paints it, and an opaque layer here would hide
+          the background shapes while the page snapshot is in the transition overlay. */}
+      <main className="relative min-h-screen w-full flex flex-col justify-center items-center overflow-x-hidden p-4">
+        <SpecialtyCards />
+      </main>
     </>
   );
 }

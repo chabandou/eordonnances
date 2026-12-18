@@ -30,7 +30,13 @@ export default function Search({ placeholder, specialties }) {
 
   return (
     <section className="flex flex-1 flex-col lg:flex-row justify-between items-center m-0 p-0 gap-2 h-fit">
-      <div className={clsx(styles.searchContainer, "flex flex-1 grow transition-all duration-300 ease-in-out")}>
+      <div
+        className={clsx(
+          styles.searchContainer,
+          "vt-diseases-search",
+          "flex flex-1 grow transition-all duration-300 ease-in-out",
+        )}
+      >
         <label htmlFor="search" className="sr-only">
           Rechercher
         </label>
@@ -44,7 +50,13 @@ export default function Search({ placeholder, specialties }) {
         />
         <SearchGlass className={styles.searchIcon} />
       </div>
-      <DropDown replace={replace} searchParams={searchParams} pathname={pathname} items={specialties} />
+      <DropDown
+        className="vt-diseases-specialty"
+        replace={replace}
+        searchParams={searchParams}
+        pathname={pathname}
+        items={specialties}
+      />
     </section>
   );
 }

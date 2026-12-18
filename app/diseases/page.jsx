@@ -8,7 +8,6 @@ import { Suspense } from "react";
 import Search from "../ui/search";
 
 import AnimatedBackground from "@/app/ui/diseases/AnimatedBackground";
-import PageTransition from "@/app/ui/PageTransition";
 import { SITE_URL, sharedOpenGraph } from "@/app/libs/seo";
 
 
@@ -175,7 +174,6 @@ export default async function Page({ searchParams }) {
         specialty={specialty}
         className="absolute top-0 z-[1] h-full min-w-[450px] overflow-hidden brightness-110 transition-[filter] duration-300 dark:brightness-[0.8]"
       />
-      <PageTransition>
       {/* No background color here: the app shell already paints it, and an opaque layer would
           cover the specialty shapes */}
       <div className="flex flex-col lg:flex-row h-auto min-h-screen lg:h-screen w-full overflow-y-auto lg:overflow-hidden relative">
@@ -185,18 +183,14 @@ export default async function Page({ searchParams }) {
         />
 
         <div className="w-full lg:w-[52%] min-w-0 lg:min-w-[450px] p-8 lg:px-12 lg:py-20 flex flex-col justify-between relative overflow-hidden z-[2] text-[#0d2a27] min-h-[250px] lg:min-h-0">
-          {/* The title used to be a framer-motion mount animation; <PageTransition> already
-              animates the whole page in, and a JS mount animation would be snapshotted
-              mid-flight. */}
           <div className="flex flex-col w-full">
             <h1 className="text-5xl lg:text-[clamp(2rem,5vw,3.5rem)] font-extrabold leading-[0.95] py-3 tracking-tight uppercase m-0 dark:text-white">
               {specialty ? (
-                specialty
+                <TitleLine i={0}>{specialty}</TitleLine>
               ) : (
                 <>
-                  Recherchez
-                  <br />
-                  des maladies
+                  <TitleLine i={0}>Recherchez</TitleLine>
+                  <TitleLine i={1}>des maladies</TitleLine>
                 </>
               )}
             </h1>
@@ -260,7 +254,23 @@ export default async function Page({ searchParams }) {
           </div>
         </main>
       </div>
-      </PageTransition>
     </>
+  );
+}
+
+// Each line slides up inside its own clipped box when the page enters (and down on exit).
+function TitleLine({ i, children }) {
+  return (
+    <span className="block overflow-hidden py-[0.08em] -my-[0.08em]">
+      <span
+        className="block py-[0.08em] -my-[0.08em] vt-diseases-line"
+        style={{
+          "--vt-name": `diseases-line-${i}`,
+          "--vt-class": `diseases-line-in-${i}`,
+        }}
+      >
+        {children}
+      </span>
+    </span>
   );
 }

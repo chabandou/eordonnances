@@ -26,6 +26,7 @@ function getMatchScore(id) {
 // Props: d = disease object, i = index for staggered animation
 export default function DiseaseCard({ d, i }) {
   const [inViewRef, isInView] = useInViewOnce();
+  const stagger = Math.min(i ?? 0, 5);
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -57,15 +58,29 @@ export default function DiseaseCard({ d, i }) {
           specialty: specialtyName,
         })
       }
-      className={clsx(styles.card, "group", "cursor-pointer", "text-left")}
+      className={clsx(
+        styles.card,
+        "group",
+        "cursor-pointer",
+        "text-left",
+        "vt-diseases-card",
+      )}
       style={{
         "--g1": colors.g1,
         "--g2": colors.g2,
         "--g3": colors.g3,
+        "--vt-name": diseaseCardTransitionName(d._id),
+        "--vt-class": `diseases-card-in-${stagger}`,
         borderRadius: "9999px",
       }}
     >
-      <div className={styles.iconContainer}>
+      <div
+        className={clsx(styles.iconContainer, "vt-diseases-card-icon")}
+        style={{
+          "--vt-name": `${diseaseCardTransitionName(d._id)}-icon`,
+          "--vt-class": `diseases-card-icon-in-${stagger}`,
+        }}
+      >
         <div className={styles.icon}>
           <SpecialtyIcon specialty={specialtyName} className="h-full w-full" />
         </div>
@@ -86,7 +101,23 @@ export default function DiseaseCard({ d, i }) {
         <p className={styles.subtitle}>{specialtyName}</p>
       </div>
 
-      <div className={styles.tail}>{matchScore}%</div>
+      <div
+        className={clsx(styles.tail, "vt-diseases-card-tail")}
+        style={{
+          "--vt-name": `${diseaseCardTransitionName(d._id)}-tail`,
+          "--vt-class": `diseases-card-tail diseases-card-tail-in-${stagger}`,
+        }}
+      >
+        <span
+          className="vt-diseases-card-pct"
+          style={{
+            "--vt-name": `${diseaseCardTransitionName(d._id)}-pct`,
+            "--vt-class": `diseases-card-pct-in-${stagger}`,
+          }}
+        >
+          {matchScore}%
+        </span>
+      </div>
       <LinkPendingBar />
     </Link>
   );

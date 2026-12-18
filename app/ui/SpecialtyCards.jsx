@@ -50,10 +50,22 @@ export default function SpecialtyCards() {
         Spécialités
       </h1>
       <div className={styles.container}>
-        {specialties.map((s) => {
+        {specialties.map((s, index) => {
           const colors = getSpecialtyColors(s.href || s.name);
           const bg = colors.g1;
           const targetHref = `/diseases?specialty=${s.href || s.name}`;
+          // Design stacks the stagger up to 4 so late circles don't wait seconds.
+          const stagger = Math.min(index, 4);
+          // Route enter/exit are static view transitions (gated in globals.css); the
+          // icon only gets a view-transition-name when this page is the destination.
+          const specStyle = {
+            "--vt-name": `home-spec-${index}`,
+            "--vt-class": `home-spec-in-${stagger}`,
+          };
+          const iconStyle = {
+            "--vt-name": `home-spec-icon-${index}`,
+            "--vt-class": `home-icon-in-${stagger}`,
+          };
 
           return (
             <ScrollAnimatedCard
@@ -70,10 +82,22 @@ export default function SpecialtyCards() {
                     glow={true}
                     specialty={false} // We handle custom coloring via border
                     isCenterFocus={isCenterFocus}
-                    className={styles.specialtyCard}
+                    className={clsx(
+                      styles.specialtyCard,
+                      "vt-home-spec",
+                    )}
+                    style={specStyle}
                     // We don't pass style bg here to avoid overriding internal card bg to white
                   >
-                    <div className={styles.iconContainer}>{s.icon}</div>
+                    <div
+                      className={clsx(
+                        styles.iconContainer,
+                        "vt-home-icon",
+                      )}
+                      style={iconStyle}
+                    >
+                      {s.icon}
+                    </div>
                   </Card>
                   <span
                     className={clsx(

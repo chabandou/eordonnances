@@ -230,6 +230,15 @@ input {
   --vt-enter: 0.4s;
   --vt-enter-delay: 0.12s;
   --vt-slow: 0.7s;
+  /* Choreography curves from /design/ plus the app's time scale: the mockup runs entrances
+     for 1.3-2s, which reads sluggish here, so every design duration/delay is multiplied by
+     --vt-speed. */
+  --vt-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --vt-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --vt-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --vt-in: cubic-bezier(0.5, 0, 0.75, 0.2);
+  --vt-spring-in: cubic-bezier(0.6, -0.28, 0.735, 0.045);
+  --vt-speed: 0.6;
 }
 
 /* The overlay is a screenshot layer: without this, every click during the animation is lost. */
@@ -240,16 +249,17 @@ input {
 ::view-transition-group(*) {
   animation-duration: var(--vt-slow);
   animation-timing-function: var(--vt-ease);
+  z-index: 1;
 }
 
 /* Paint order inside the overlay. Everything captured is drawn above the live page, so the
    order the page had is lost unless it is restated here: shapes at the bottom, page content
    above them, the detail overlay above that, shared elements (10, below), then the navbar.
    The shapes used to sweep over the cards and the live navbar while they animated in. */
-::view-transition-group(.home-bg-enter),
-::view-transition-group(.home-bg-exit),
-::view-transition-group(.diseases-bg-enter),
-::view-transition-group(.diseases-bg-exit) {
+::view-transition-group(home-bg-back),
+::view-transition-group(home-bg-front),
+::view-transition-group(diseases-bg-back),
+::view-transition-group(diseases-bg-front) {
   z-index: 0;
 }
 ::view-transition-group(.page-enter),
@@ -288,22 +298,278 @@ nav {
 }
 
 /* Decorative shapes. Both directions are view transitions: no JS animation runs on mount,
-   so the snapshot the browser captures is always the settled page. */
-::view-transition-new(.home-bg-enter) {
-  transform-origin: left center;
-  animation: var(--vt-slow) var(--vt-ease) both vt-home-bg-in;
+   so the snapshot the browser captures is always the settled page.
+   The dark/back slab leads on enter; the teal/front slab trails by .24s and leaves first on
+   exit (.17s before the dark one), as in the design. */
+::view-transition-new(.home-bg-back-in) {
+  --slab-r0: 10deg;
+  transform-origin: 100% 100%;
+  animation:
+    vt-home-slab-in calc(1.3s * var(--vt-speed)) var(--vt-out) backwards,
+    vt-slab-turn calc(1.7s * var(--vt-speed)) var(--vt-out-soft) backwards;
 }
-::view-transition-old(.home-bg-exit) {
-  transform-origin: left center;
-  animation: var(--vt-slow) var(--vt-ease) both vt-home-bg-out;
+::view-transition-new(.home-bg-front-in) {
+  --slab-r0: 7deg;
+  transform-origin: 100% 100%;
+  animation:
+    vt-home-slab-in calc(1.25s * var(--vt-speed)) var(--vt-out) calc(0.24s * var(--vt-speed)) backwards,
+    vt-slab-turn calc(1.6s * var(--vt-speed)) var(--vt-out-soft) calc(0.24s * var(--vt-speed)) backwards;
 }
-::view-transition-new(.diseases-bg-enter) {
-  transform-origin: right center;
-  animation: var(--vt-slow) var(--vt-ease) both vt-diseases-bg-in;
+::view-transition-old(.home-bg-front-out) {
+  --slab-r0: 7deg;
+  transform-origin: 100% 100%;
+  animation:
+    vt-home-slab-out calc(0.55s * var(--vt-speed)) var(--vt-in) forwards,
+    vt-slab-turn-out calc(0.55s * var(--vt-speed)) var(--vt-in) forwards;
 }
-::view-transition-old(.diseases-bg-exit) {
-  transform-origin: right center;
-  animation: 0.4s var(--vt-ease) both vt-diseases-bg-out;
+::view-transition-old(.home-bg-back-out) {
+  --slab-r0: 10deg;
+  transform-origin: 100% 100%;
+  animation:
+    vt-home-slab-out calc(0.55s * var(--vt-speed)) var(--vt-in) calc(0.17s * var(--vt-speed)) forwards,
+    vt-slab-turn-out calc(0.55s * var(--vt-speed)) var(--vt-in) calc(0.17s * var(--vt-speed)) forwards;
+}
+
+::view-transition-new(.diseases-bg-back-in) {
+  --slab-r0: -10deg;
+  transform-origin: 0 100%;
+  animation:
+    vt-diseases-slab-in calc(1.3s * var(--vt-speed)) var(--vt-out) backwards,
+    vt-slab-turn calc(1.7s * var(--vt-speed)) var(--vt-out-soft) backwards;
+}
+::view-transition-new(.diseases-bg-front-in) {
+  --slab-r0: -7deg;
+  transform-origin: 0 100%;
+  animation:
+    vt-diseases-slab-in calc(1.25s * var(--vt-speed)) var(--vt-out) calc(0.24s * var(--vt-speed)) backwards,
+    vt-slab-turn calc(1.6s * var(--vt-speed)) var(--vt-out-soft) calc(0.24s * var(--vt-speed)) backwards;
+}
+::view-transition-old(.diseases-bg-front-out) {
+  --slab-r0: -7deg;
+  transform-origin: 0 100%;
+  animation:
+    vt-diseases-slab-out calc(0.55s * var(--vt-speed)) var(--vt-in) forwards,
+    vt-slab-turn-out calc(0.55s * var(--vt-speed)) var(--vt-in) forwards;
+}
+::view-transition-old(.diseases-bg-back-out) {
+  --slab-r0: -10deg;
+  transform-origin: 0 100%;
+  animation:
+    vt-diseases-slab-out calc(0.55s * var(--vt-speed)) var(--vt-in) calc(0.17s * var(--vt-speed)) forwards,
+    vt-slab-turn-out calc(0.55s * var(--vt-speed)) var(--vt-in) calc(0.17s * var(--vt-speed)) forwards;
+}
+
+/* Static design entrance/exit names for elements nested under layout hosts (React only
+   applies enter/exit to view transitions without host ancestors). The route marker lives
+   on <html> for the duration of the route view transition (see AppShell.jsx). */
+:root[data-vt^="route"] .vt-home-spec,
+:root[data-vt^="route"] .vt-diseases-line,
+:root[data-vt^="route"] .vt-diseases-card {
+  view-transition-name: var(--vt-name);
+  view-transition-class: var(--vt-class);
+}
+:root[data-vt="route-to-home"] .vt-home-icon,
+:root[data-vt="route-to-diseases"] .vt-diseases-card-icon,
+:root[data-vt="route-to-diseases"] .vt-diseases-card-tail,
+:root[data-vt="route-to-diseases"] .vt-diseases-card-pct {
+  view-transition-name: var(--vt-name);
+  view-transition-class: var(--vt-class);
+}
+:root[data-vt^="route"] .vt-diseases-search {
+  view-transition-name: diseases-search;
+  view-transition-class: diseases-search-in;
+}
+:root[data-vt^="route"] .vt-diseases-specialty {
+  view-transition-name: diseases-specialty;
+  view-transition-class: diseases-specialty-in;
+}
+
+/* Home specialty circles: spring pop in (stagger capped at 4), reverse-stagger pop out.
+   Icons pop in a little later; on exit they ride the circle's snapshot (no name on exit). */
+::view-transition-group(.home-spec-in-0),
+::view-transition-group(.home-spec-in-1),
+::view-transition-group(.home-spec-in-2),
+::view-transition-group(.home-spec-in-3),
+::view-transition-group(.home-spec-in-4) {
+  overflow: clip;
+  border-radius: 50%;
+}
+::view-transition-new(.home-spec-in-0) { --i: 0; }
+::view-transition-new(.home-spec-in-1) { --i: 1; }
+::view-transition-new(.home-spec-in-2) { --i: 2; }
+::view-transition-new(.home-spec-in-3) { --i: 3; }
+::view-transition-new(.home-spec-in-4) { --i: 4; }
+::view-transition-new(.home-spec-in-0),
+::view-transition-new(.home-spec-in-1),
+::view-transition-new(.home-spec-in-2),
+::view-transition-new(.home-spec-in-3),
+::view-transition-new(.home-spec-in-4) {
+  transform-origin: center;
+  animation: vt-spec-in calc(0.95s * var(--vt-speed)) var(--vt-spring)
+    calc((0.5s + 0.08s * var(--i)) * var(--vt-speed)) backwards;
+}
+::view-transition-old(.home-spec-in-0) { --i: 0; }
+::view-transition-old(.home-spec-in-1) { --i: 1; }
+::view-transition-old(.home-spec-in-2) { --i: 2; }
+::view-transition-old(.home-spec-in-3) { --i: 3; }
+::view-transition-old(.home-spec-in-4) { --i: 4; }
+::view-transition-old(.home-spec-in-0),
+::view-transition-old(.home-spec-in-1),
+::view-transition-old(.home-spec-in-2),
+::view-transition-old(.home-spec-in-3),
+::view-transition-old(.home-spec-in-4) {
+  transform-origin: center;
+  animation: vt-spec-out calc(0.4s * var(--vt-speed)) var(--vt-spring-in)
+    calc((4 - var(--i)) * 0.04s * var(--vt-speed)) forwards;
+}
+::view-transition-new(.home-icon-in-0) { --i: 0; }
+::view-transition-new(.home-icon-in-1) { --i: 1; }
+::view-transition-new(.home-icon-in-2) { --i: 2; }
+::view-transition-new(.home-icon-in-3) { --i: 3; }
+::view-transition-new(.home-icon-in-4) { --i: 4; }
+::view-transition-new(.home-icon-in-0),
+::view-transition-new(.home-icon-in-1),
+::view-transition-new(.home-icon-in-2),
+::view-transition-new(.home-icon-in-3),
+::view-transition-new(.home-icon-in-4) {
+  transform-origin: center;
+  animation: vt-icon-in calc(0.7s * var(--vt-speed)) var(--vt-spring)
+    calc((0.72s + 0.08s * var(--i)) * var(--vt-speed)) backwards;
+}
+
+/* Diseases page title lines slide up out of their clipped line boxes and back down on exit. */
+::view-transition-group(diseases-line-0),
+::view-transition-group(diseases-line-1) {
+  overflow: clip;
+  animation: none;
+}
+::view-transition-new(.diseases-line-in-0) { --i: 0; }
+::view-transition-new(.diseases-line-in-1) { --i: 1; }
+::view-transition-new(.diseases-line-in-0),
+::view-transition-new(.diseases-line-in-1) {
+  animation: vt-line-in calc(1.1s * var(--vt-speed)) var(--vt-out)
+    calc((0.4s + 0.1s * var(--i)) * var(--vt-speed)) backwards;
+}
+::view-transition-old(.diseases-line-in-0) { --i: 0; }
+::view-transition-old(.diseases-line-in-1) { --i: 1; }
+::view-transition-old(.diseases-line-in-0),
+::view-transition-old(.diseases-line-in-1) {
+  animation: vt-line-out calc(0.5s * var(--vt-speed)) var(--vt-in)
+    calc(0.05s * var(--i) * var(--vt-speed)) forwards;
+}
+
+/* Diseases search bar + specialty button. */
+::view-transition-new(.diseases-search-in) {
+  animation: vt-pop-in calc(0.9s * var(--vt-speed)) var(--vt-out)
+    calc(0.6s * var(--vt-speed)) backwards;
+}
+::view-transition-old(.diseases-search-in) {
+  animation: vt-pop-out calc(0.4s * var(--vt-speed)) var(--vt-in) forwards;
+}
+::view-transition-new(.diseases-specialty-in) {
+  animation: vt-spring-in calc(0.8s * var(--vt-speed)) var(--vt-spring)
+    calc(0.72s * var(--vt-speed)) backwards;
+}
+::view-transition-old(.diseases-specialty-in) {
+  animation: vt-pop-out calc(0.4s * var(--vt-speed)) var(--vt-in) forwards;
+}
+
+/* Disease cards: the pill slides in from the right, then its icon pops, its score tab
+   slides in from behind the rounded edge, and the percentage pops. Nested parts are only
+   named on route entry, so on exit they ride the card's snapshot. */
+::view-transition-new(.diseases-card-in-0) { --i: 0; }
+::view-transition-new(.diseases-card-in-1) { --i: 1; }
+::view-transition-new(.diseases-card-in-2) { --i: 2; }
+::view-transition-new(.diseases-card-in-3) { --i: 3; }
+::view-transition-new(.diseases-card-in-4) { --i: 4; }
+::view-transition-new(.diseases-card-in-5) { --i: 5; }
+::view-transition-new(.diseases-card-in-0),
+::view-transition-new(.diseases-card-in-1),
+::view-transition-new(.diseases-card-in-2),
+::view-transition-new(.diseases-card-in-3),
+::view-transition-new(.diseases-card-in-4),
+::view-transition-new(.diseases-card-in-5) {
+  transform-origin: center;
+  animation: vt-card-in calc(1s * var(--vt-speed)) var(--vt-out)
+    calc((0.75s + 0.1s * var(--i)) * var(--vt-speed)) backwards;
+}
+::view-transition-group(.diseases-card-in-0),
+::view-transition-group(.diseases-card-in-1),
+::view-transition-group(.diseases-card-in-2),
+::view-transition-group(.diseases-card-in-3),
+::view-transition-group(.diseases-card-in-4),
+::view-transition-group(.diseases-card-in-5) {
+  overflow: clip;
+  border-radius: 9999px;
+}
+::view-transition-old(.diseases-card-in-0) { --i: 0; }
+::view-transition-old(.diseases-card-in-1) { --i: 1; }
+::view-transition-old(.diseases-card-in-2) { --i: 2; }
+::view-transition-old(.diseases-card-in-3) { --i: 3; }
+::view-transition-old(.diseases-card-in-4) { --i: 4; }
+::view-transition-old(.diseases-card-in-5) { --i: 5; }
+::view-transition-old(.diseases-card-in-0),
+::view-transition-old(.diseases-card-in-1),
+::view-transition-old(.diseases-card-in-2),
+::view-transition-old(.diseases-card-in-3),
+::view-transition-old(.diseases-card-in-4),
+::view-transition-old(.diseases-card-in-5) {
+  transform-origin: center;
+  animation: vt-card-out calc(0.45s * var(--vt-speed)) var(--vt-in)
+    calc(0.05s * var(--i) * var(--vt-speed)) forwards;
+}
+::view-transition-new(.diseases-card-icon-in-0) { --i: 0; }
+::view-transition-new(.diseases-card-icon-in-1) { --i: 1; }
+::view-transition-new(.diseases-card-icon-in-2) { --i: 2; }
+::view-transition-new(.diseases-card-icon-in-3) { --i: 3; }
+::view-transition-new(.diseases-card-icon-in-4) { --i: 4; }
+::view-transition-new(.diseases-card-icon-in-5) { --i: 5; }
+::view-transition-new(.diseases-card-icon-in-0),
+::view-transition-new(.diseases-card-icon-in-1),
+::view-transition-new(.diseases-card-icon-in-2),
+::view-transition-new(.diseases-card-icon-in-3),
+::view-transition-new(.diseases-card-icon-in-4),
+::view-transition-new(.diseases-card-icon-in-5) {
+  transform-origin: center;
+  animation: vt-pop-scale calc(0.7s * var(--vt-speed)) var(--vt-spring)
+    calc((1s + 0.1s * var(--i)) * var(--vt-speed)) backwards;
+}
+/* Each card part is snapshotted on its own, so the score tab needs the card's right edge
+   clipping to stay hidden behind the pill while it waits to slide in. */
+::view-transition-group(.diseases-card-tail) {
+  overflow: clip;
+  border-radius: 0 9999px 9999px 0;
+}
+::view-transition-new(.diseases-card-tail-in-0) { --i: 0; }
+::view-transition-new(.diseases-card-tail-in-1) { --i: 1; }
+::view-transition-new(.diseases-card-tail-in-2) { --i: 2; }
+::view-transition-new(.diseases-card-tail-in-3) { --i: 3; }
+::view-transition-new(.diseases-card-tail-in-4) { --i: 4; }
+::view-transition-new(.diseases-card-tail-in-5) { --i: 5; }
+::view-transition-new(.diseases-card-tail-in-0),
+::view-transition-new(.diseases-card-tail-in-1),
+::view-transition-new(.diseases-card-tail-in-2),
+::view-transition-new(.diseases-card-tail-in-3),
+::view-transition-new(.diseases-card-tail-in-4),
+::view-transition-new(.diseases-card-tail-in-5) {
+  animation: vt-tab-in calc(0.9s * var(--vt-speed)) var(--vt-out)
+    calc((0.95s + 0.1s * var(--i)) * var(--vt-speed)) backwards;
+}
+::view-transition-new(.diseases-card-pct-in-0) { --i: 0; }
+::view-transition-new(.diseases-card-pct-in-1) { --i: 1; }
+::view-transition-new(.diseases-card-pct-in-2) { --i: 2; }
+::view-transition-new(.diseases-card-pct-in-3) { --i: 3; }
+::view-transition-new(.diseases-card-pct-in-4) { --i: 4; }
+::view-transition-new(.diseases-card-pct-in-5) { --i: 5; }
+::view-transition-new(.diseases-card-pct-in-0),
+::view-transition-new(.diseases-card-pct-in-1),
+::view-transition-new(.diseases-card-pct-in-2),
+::view-transition-new(.diseases-card-pct-in-3),
+::view-transition-new(.diseases-card-pct-in-4),
+::view-transition-new(.diseases-card-pct-in-5) {
+  transform-origin: center;
+  animation: vt-pop-scale calc(0.7s * var(--vt-speed)) var(--vt-spring)
+    calc((1.25s + 0.1s * var(--i)) * var(--vt-speed)) backwards;
 }
 
 /* Disease detail overlay opened from the list */
@@ -366,23 +632,59 @@ nav {
 @keyframes vt-page-out {
   to { opacity: 0; transform: translateY(-12px); }
 }
-@keyframes vt-home-bg-in {
-  from {
-    transform: translate(300px, 300px) rotate(55deg) scaleY(2);
-    clip-path: polygon(20% 5%, 100% 0, 100% 100%, 5% 95%);
-  }
+@keyframes vt-home-slab-in {
+  from { translate: 105% 0; }
 }
-@keyframes vt-home-bg-out {
-  to { transform: translate(300px, 300px) rotate(40deg) scaleY(1.33); }
+@keyframes vt-home-slab-out {
+  to { translate: 105% 0; }
 }
-@keyframes vt-diseases-bg-in {
-  from {
-    transform: translate(-300px, 300px) rotate(-70deg) scaleY(2);
-    clip-path: polygon(0 0, 70% 5%, 85% 100%, 0 100%);
-  }
+@keyframes vt-diseases-slab-in {
+  from { translate: -105% 0; }
 }
-@keyframes vt-diseases-bg-out {
-  to { transform: translate(-300px, 300px) rotate(-70deg) scaleY(2); }
+@keyframes vt-diseases-slab-out {
+  to { translate: -105% 0; }
+}
+@keyframes vt-slab-turn {
+  from { rotate: var(--slab-r0); }
+}
+@keyframes vt-slab-turn-out {
+  to { rotate: var(--slab-r0); }
+}
+@keyframes vt-spec-in {
+  from { opacity: 0; transform: scale(0.3) rotate(-16deg); }
+}
+@keyframes vt-spec-out {
+  to { opacity: 0; transform: scale(0.3); }
+}
+@keyframes vt-icon-in {
+  from { opacity: 0; transform: scale(0.4) rotate(10deg); }
+}
+@keyframes vt-line-in {
+  from { transform: translateY(112%); }
+}
+@keyframes vt-line-out {
+  to { transform: translateY(-112%); }
+}
+@keyframes vt-pop-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+}
+@keyframes vt-spring-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.8); }
+}
+@keyframes vt-pop-out {
+  to { opacity: 0; transform: translateY(-14px) scale(0.96); }
+}
+@keyframes vt-card-in {
+  from { opacity: 0; transform: translateX(72px) scale(0.97); }
+}
+@keyframes vt-card-out {
+  to { opacity: 0; transform: translateY(-26px) scale(0.96); }
+}
+@keyframes vt-pop-scale {
+  from { opacity: 0; transform: scale(0.4); }
+}
+@keyframes vt-tab-in {
+  from { transform: translateX(110%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -396,10 +698,14 @@ nav {
     transition-duration: 0.01ms !important;
   }
 
+  /* Snap straight to the new snapshots; keeping old ones paint a double-exposed frame. */
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+  ::view-transition-old(*) {
+    display: none !important;
   }
 }
 

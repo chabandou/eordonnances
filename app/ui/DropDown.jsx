@@ -5,7 +5,7 @@ import clsx from "clsx";
 import SpecialtyIcon from "./SpecialtyIcon";
 import { getSpecialtyColors } from "@/app/libs/specialties";
 
-export default function DropDown({ items, pathname, searchParams, replace }) {
+export default function DropDown({ items, pathname, searchParams, replace, className }) {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleFilter = (specialty) => {
@@ -28,7 +28,7 @@ export default function DropDown({ items, pathname, searchParams, replace }) {
   }, [selectedSpecialty]);
 
   return (
-    <div className={styles.dropdown}>
+    <div className={clsx(styles.dropdown, className)}>
       <div
         role="button"
         tabIndex={0}

@@ -6,12 +6,96 @@ import Navbar from "./Navbar";
 import { ThemeProvider } from "./ThemeContext";
 import { initViewportTracking } from "@/app/libs/event-utils";
 
-// Client-side app frame (theme, navbar). Page transitions are React <ViewTransition>s
-// inside each page (see PageTransition.jsx); this file stays out of app/layout.js so the
-// root layout remains a server component and can export metadata.
+const isDetailPath = (path) =>
+  /^\/diseases\/[^/]+$/.test(path) && path !== "/diseases/add";
+
+const routeMarker = (to) =>
+  to === "/"
+    ? "route-to-home"
+    : to === "/diseases"
+      ? "route-to-diseases"
+      : "route-to-other";
+
+// Design entrance/exit animations are static view-transition names (see globals.css).
+// The marker is set before React captures the old snapshot, and cleared when the
+// browser's transition finishes, so detail morphs and in-page updates never replay them.
 export default function AppShell({ children, detail }) {
   // Initialize viewport tracking for dynamic --vw/--vh CSS variables
   useEffect(() => initViewportTracking(), []);
+
+  useEffect(() => {
+    if (typeof document.startViewTransition !== "function") return;
+    const root = document.documentElement;
+    let activeTransition = null;
+    let fallbackTimer = 0;
+
+    const clear = () => {
+      delete root.dataset.vt;
+    };
+    const arm = (marker) => {
+      root.dataset.vt = marker;
+      clearTimeout(fallbackTimer);
+      fallbackTimer = window.setTimeout(() => {
+        if (!activeTransition) clear();
+      }, 4000);
+    };
+    const original = document.startViewTransition;
+    document.startViewTransition = function (...args) {
+      const transition = original.apply(this, args);
+      activeTransition = transition;
+      const armed = root.dataset.vt;
+      clearTimeout(fallbackTimer);
+      const done = () => {
+        if (activeTransition !== transition) return;
+        activeTransition = null;
+        if (armed && root.dataset.vt === armed) clear();
+      };
+      transition.finished.then(done, done);
+      return transition;
+    };
+
+    const shouldMark = (from, to) => {
+      if (from === to) return null;
+      if (from === "/diseases" && isDetailPath(to)) return null;
+      if (
+        isDetailPath(from) &&
+        to === "/diseases" &&
+        document.querySelector('[role="dialog"]')
+      )
+        return null;
+      if (from === "/" || from === "/diseases" || to === "/" || to === "/diseases")
+        return routeMarker(to);
+      return null;
+    };
+    const onClick = (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const link =
+        event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!link || link.hasAttribute("download")) return;
+      if (link.target && link.target !== "_self") return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      const marker = shouldMark(window.location.pathname, url.pathname);
+      if (marker) arm(marker);
+    };
+    // History traversal (back/forward) does not start a React view transition in
+    // Next 16.5, so mark link navigations only instead of leaving stale names armed.
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      clearTimeout(fallbackTimer);
+      document.startViewTransition = original;
+      clear();
+    };
+  }, []);
 
   return (
     <ThemeProvider>
