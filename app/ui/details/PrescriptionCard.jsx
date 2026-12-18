@@ -51,7 +51,7 @@ export default function PrescriptionCard({ id, Rx: medications, diseasePromise, 
                 </div>
                 <div className="text-right hidden sm:block">
                     <p className="font-bold text-gray-800">Dr. Amari H.</p>
-                    <p className="text-xs text-gray-400">Lic. #849302-AZ</p>
+                    <p className="text-xs text-gray-400">N° 849302-AZ</p>
                 </div>
             </div>
 
@@ -184,7 +184,7 @@ function MedicationList({ medications, containerRef }) {
                                     <div className="flex-1 mx-2 mb-2 border-b-2 border-gray-300"></div>
                                     <div className="shrink-0 text-right">
                                         <span className="text-sm font-bold text-gray-900 bg-gray-50 px-2 py-0.5 rounded border border-gray-100 whitespace-nowrap">
-                                            Qté: {med.quantity}
+                                            Qté : {med.quantity}
                                         </span>
                                     </div>
                                 </>
@@ -204,7 +204,7 @@ function MedicationList({ medications, containerRef }) {
                         {/* Notes */}
                         {med.notes && (
                             <p className="text-gray-400 text-xs mt-2 italic border-l-2 border-gray-200 pl-2">
-                                Note: {med.notes}
+                                Note : {med.notes}
                             </p>
                         )}
                     </div>

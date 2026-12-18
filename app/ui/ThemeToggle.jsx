@@ -55,7 +55,7 @@ export default function ThemeToggle() {
     <button
       onClick={toggleTheme}
       className={styles.navLink}
-      aria-label="Toggle theme"
+      aria-label="Changer de thème"
     >
       <div className={styles.iconWrapper}>
         {theme === "dark" ? <MoonIcon /> : <SunIcon />}

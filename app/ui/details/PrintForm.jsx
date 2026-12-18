@@ -6,7 +6,11 @@ import clsx from "clsx";
 import { getMedData, normalizeRxSections } from "@/app/libs/rx";
 
 export default function PrintForm({ Rx }) {
-    const currentDate = new Date().toDateString();
+    const currentDate = new Date().toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    });
     const {
       register,
       handleSubmit,
@@ -24,7 +28,7 @@ export default function PrintForm({ Rx }) {
     return (
         <section className={clsx(styles.printSection, "grid grid-cols-2 place-items-center h-fit")}>
         <div id="prescription" className={styles.prescription}>
-          <p className={clsx(styles.date, "font-bold text-black capitalize")}>{date}</p>
+          <p className={clsx(styles.date, "font-bold text-black")}>{date}</p>
           <p className={clsx(styles.name, "font-bold text-black text-xl capitalize")}>{name}</p>
           <p className={clsx(styles.age, "font-bold text-black capitalize")}>{age}</p>
           <p className={clsx(styles.sex, "font-bold text-black capitalize")}>{sex}</p>
@@ -67,7 +71,7 @@ export default function PrintForm({ Rx }) {
             <p className=" text-red-500 text-sm">{errors.name?.message}</p>
             <input
               type="text"
-              placeholder="Age"
+              placeholder="Âge"
               {...register("age", { required: "Ce champ est requis" })}
             />
             <p className=" text-red-500 text-sm">{errors.age?.message}</p>

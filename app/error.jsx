@@ -35,7 +35,7 @@ export default function Error({ error, reset }) {
 
           {/* Error Message */}
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold">Oups! Une erreur est survenue</h1>
+            <h1 className="text-3xl font-bold">Oups ! Une erreur est survenue</h1>
             <p className="text-gray-600">
               Quelque chose s’est mal passé. Ne vous inquiétez pas, nous travaillons pour résoudre le problème.
             </p>

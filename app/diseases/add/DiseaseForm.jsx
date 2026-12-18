@@ -166,7 +166,7 @@ export default function DiseaseForm() {
               <input
                 type="text"
                 {...register("name", { required: true, minLength: 2 })}
-                placeholder="Ex: Psoriasis"
+                placeholder="Ex : Psoriasis"
                 className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 focus:border-white/60 focus:bg-white/20 outline-none transition-all font-bold text-lg text-white placeholder:text-white/30"
               />
             </div>
@@ -290,7 +290,7 @@ export default function DiseaseForm() {
                             <label className="text-xs font-bold text-gray-500 uppercase">Qté</label>
                             <input
                               {...register(`Rx.${index}.quantity`, { required: "Requis" })}
-                              placeholder="Ex: 1 fl"
+                              placeholder="Ex : 1 fl"
                               className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 font-bold text-gray-800 placeholder:text-gray-300 text-right transition-colors"
                               style={{ '--brand-color': darker }}
                             />
@@ -302,7 +302,7 @@ export default function DiseaseForm() {
                           <label className="text-xs font-bold text-gray-500 uppercase">Dosage / Posologie</label>
                           <input
                             {...register(`Rx.${index}.dosage`, { required: "Requis" })}
-                            placeholder="Ex: 1 application le soir"
+                            placeholder="Ex : 1 application le soir"
                             className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 text-sm font-medium text-gray-600 placeholder:text-gray-300 transition-colors"
                             style={{ '--brand-color': darker }}
                           />
@@ -310,7 +310,7 @@ export default function DiseaseForm() {
 
                         {/* Line 3: Instructions */}
                         <div className="flex flex-col gap-1">
-                          <label className="text-xs font-bold text-gray-500 uppercase">Instructions (Facultatif)</label>
+                          <label className="text-xs font-bold text-gray-500 uppercase">Instructions (facultatif)</label>
                           <input
                             {...register(`Rx.${index}.instructions`)}
                             placeholder="Instructions spécifiques..."
@@ -349,7 +349,7 @@ export default function DiseaseForm() {
             {/* Footer / Actions - Fixed at bottom */}
             <div className="p-8 pt-6 border-t border-dashed border-gray-300 flex justify-between items-center bg-white z-10 shrink-0">
               <div className="text-xs text-gray-400 font-medium">
-                {fields.length} médicament(s)
+                {fields.length} médicament{fields.length > 1 ? "s" : ""}
               </div>
 
               {isSuccess ? (

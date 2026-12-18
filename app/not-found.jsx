@@ -50,7 +50,7 @@ export default function NotFound() {
 
         {/* Help Text */}
         <div className="mt-8 text-sm text-gray-500">
-          <p>Besoin d’aide? Utilisez la recherche pour trouver ce que vous cherchez.</p>
+          <p>Besoin d’aide ? Utilisez la recherche pour trouver ce que vous cherchez.</p>
         </div>
       </div>
     </div>

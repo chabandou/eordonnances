@@ -32,7 +32,7 @@ export default function Search({ placeholder, specialties }) {
     <section className="flex flex-1 flex-col lg:flex-row justify-between items-center m-0 p-0 gap-2 h-fit">
       <div className={clsx(styles.searchContainer, "flex flex-1 grow transition-all duration-300 ease-in-out")}>
         <label htmlFor="search" className="sr-only">
-          Search
+          Rechercher
         </label>
         <input
           className={styles.searchBox}

@@ -24,7 +24,7 @@ export default function DropDown({ items, pathname, searchParams, replace }) {
   const colors = getSpecialtyColors(selectedSpecialty);
 
   const selectedValue = useMemo(() => {
-    return selectedSpecialty || "All specialties";
+    return selectedSpecialty || "Toutes les spécialités";
   }, [selectedSpecialty]);
 
   return (

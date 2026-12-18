@@ -244,7 +244,7 @@ export default async function Page({ searchParams }) {
                     </h3>
                     <p className="text-gray-500">
                       {q
-                        ? `Aucune maladie ne correspond à "${q}"`
+                        ? `Aucune maladie ne correspond à « ${q} »`
                         : "Aucune maladie disponible"}
                     </p>
                   </div>

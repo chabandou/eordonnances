@@ -40,7 +40,7 @@ export default function DiseaseError({ error, reset }) {
           {/* Error Details (development only) */}
           {process.env.NODE_ENV === 'development' && error.message && (
             <div className="mt-4 p-4 bg-gray-100 rounded-lg text-left">
-              <p className="text-xs font-semibold text-gray-700 mb-2">Détails de l’erreur (dev only):</p>
+              <p className="text-xs font-semibold text-gray-700 mb-2">Détails de l’erreur (développement uniquement) :</p>
               <p className="text-sm font-mono text-red-600 break-all">
                 {error.message}
               </p>

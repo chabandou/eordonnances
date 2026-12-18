@@ -26,7 +26,7 @@ export default function DiagnosticsGrid({ Dx }) {
                         </div>
                         <div>
                             <h4 className="font-bold text-white text-md leading-tight">{dx}</h4>
-                            <p className="text-white text-xs opacity-80">Abnormalité/Taux Elevé</p>
+                            <p className="text-white text-xs opacity-80">Anomalie / taux élevé</p>
                         </div>
                     </div>
                 );

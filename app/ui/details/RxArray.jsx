@@ -114,7 +114,7 @@ function AlternativeArr({ alt }) {
     <ul>
       {alt.map((mdc, index) => (
         <li key={index} className="altMdc opacity-80">
-          <span>🔃 Ou: </span>
+          <span>🔃 Ou : </span>
           {mdc.name ? mdc.name : mdc}
           {mdc.dosage && typeof mdc.dosage === "string"
             ? ` - ${mdc.dosage}`
@@ -132,7 +132,7 @@ function AlternativeArr({ alt }) {
 function AlternativeObj({ alt }) {
   return (
     <p className="altMdc opacity-80">
-      <span>🔃 Ou: </span>
+      <span>🔃 Ou : </span>
       {alt.name ? alt.name : alt}
       {alt.dosage && typeof alt.dosage === "string"
         ? ` - ${alt.dosage}`
