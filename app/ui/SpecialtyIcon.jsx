@@ -11,6 +11,14 @@ import Throat from "./icons/Throat";
 import Bladder from "./icons/Bladder";
 import Stetho from "./index/Stetho";
 import Scalpel from "./icons/Scalpel";
+import Eye from "./icons/Eye";
+import Virus from "./icons/Virus";
+import MedicalBag from "./icons/MedicalBag";
+import Baby from "./icons/Baby";
+import HeadHeart from "./icons/HeadHeart";
+import Joint from "./icons/Joint";
+import Ribbon from "./icons/Ribbon";
+import Bone from "./icons/Bone";
 
 const iconMap = {
   "Dermatologie": Skin,
@@ -25,6 +33,14 @@ const iconMap = {
   "ORL": Throat,
   "Urgences": Ambulance,
   "Chirurgie": Scalpel,
+  "Ophtalmologie": Eye,
+  "Infectiologie": Virus,
+  "Médecine générale": MedicalBag,
+  "Pédiatrie": Baby,
+  "Psychiatrie": HeadHeart,
+  "Rhumatologie": Joint,
+  "Oncologie": Ribbon,
+  "Orthopédie": Bone,
 };
 
 export default function SpecialtyIcon({ specialty, className }) {

@@ -18,6 +18,15 @@ const VALID_SPECIALTIES = [
   'ORL',
   'Oto-rhino-laryngologie',
   'Urgences',
+  'Chirurgie',
+  'Ophtalmologie',
+  'Infectiologie',
+  'Médecine générale',
+  'Pédiatrie',
+  'Psychiatrie',
+  'Rhumatologie',
+  'Oncologie',
+  'Orthopédie',
 ];
 
 // Base disease schema

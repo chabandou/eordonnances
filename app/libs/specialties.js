@@ -9,10 +9,24 @@ export const SPECIALTY_COLORS = {
   "Oto-rhino-laryngologie": { g1: "#3793ff", g2: "#0017e4", g3: "hsl(239, 94%, 25%)" },
   "Urgences": { g1: "#ff4757", g2: "#dc2626", g3: "#7f1d1d" },
   "Pneumologie": { g1: "#00c7a9", g2: "#008148", g3: "#133c55" }, // Default/Fallback
+  "Ophtalmologie": { g1: "#06b6d4", g2: "#0e7490", g3: "#164e63" },
+  "Infectiologie": { g1: "#76b000", g2: "#3f6212", g3: "#1a2e05" },
+  "Médecine générale": { g1: "#157347", g2: "#22a06b", g3: "#0b3d2e" },
+  "Pédiatrie": { g1: "#f5c800", g2: "#c48a00", g3: "#fff3b0" },
+  "Psychiatrie": { g1: "#64748b", g2: "#475569", g3: "#94a3b8" },
+  "Rhumatologie": { g1: "#b83280", g2: "#831843", g3: "#fce7f3" },
+  "Oncologie": { g1: "#5a1846", g2: "#900c3f", g3: "#2b0a20" },
+  "Orthopédie": { g1: "#7a6a4f", g2: "#5a4e3a", g3: "#b8aa92" },
+};
+
+const SPECIALTY_ALIASES = {
+  "Gynécologie": "Gynéco-Obstétrique",
+  "ORL": "Oto-rhino-laryngologie",
 };
 
 export const getSpecialtyColors = (specialty) => {
-  return SPECIALTY_COLORS[specialty] || SPECIALTY_COLORS["Pneumologie"];
+  const key = SPECIALTY_ALIASES[specialty] || specialty;
+  return SPECIALTY_COLORS[key] || SPECIALTY_COLORS["Pneumologie"];
 };
 
 /**
