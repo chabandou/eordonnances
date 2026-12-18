@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { VirtuosoGrid } from "react-virtuoso";
 import DiseaseCard from "./DiseaseCard";
 import { getDiseasesWithCountAction } from "@/app/actions/diseaseActions";
@@ -12,6 +12,41 @@ export default function InfiniteDiseaseList({ initialDiseases, q, specialty, ini
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(initialDiseases.length < initialCount);
   const [isLoading, setIsLoading] = useState(false);
+  const wrapperRef = useRef(null);
+  const [gridHeight, setGridHeight] = useState(null);
+
+  // Size the scroller to a whole number of rows so the last visible card is never cut off.
+  useLayoutEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+
+    const measure = () => {
+      const list = wrapper.querySelector('[data-testid="virtuoso-item-list"]');
+      const item = list?.firstElementChild;
+      const gap = list ? parseFloat(getComputedStyle(list).rowGap) || 0 : 8;
+      // 106 = card (90) + wrapper py-2; only a fallback until Virtuoso renders the first item.
+      const stride = item ? item.getBoundingClientRect().height + gap : 106 + gap;
+      // Below lg the page scrolls and the flex chain has no definite height; use the viewport.
+      const available = window.matchMedia("(min-width: 1024px)").matches
+        ? wrapper.clientHeight
+        : window.innerHeight - 128;
+      const rows = Math.max(1, Math.floor((available + gap) / stride));
+      const next = rows * stride - gap;
+      setGridHeight((prev) => (prev === next ? prev : next));
+    };
+
+    measure();
+    // Virtuoso renders its items after mount; re-measure once they exist.
+    const raf = requestAnimationFrame(measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(wrapper);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [diseases.length]);
 
   // Reset state when q or specialty changes (to handle client-side searches if any)
   useEffect(() => {
@@ -41,12 +76,12 @@ export default function InfiniteDiseaseList({ initialDiseases, q, specialty, ini
 
   return (
     // <LayoutGroup> // Removed wrapper
-      <div className="w-full flex-1 flex flex-col items-center">
+      <div className="w-full flex-1 min-h-0 flex flex-col items-center">
 
 
-      <div className="w-[120%] -ml-[10%] flex-1 flex flex-col min-h-0 h-full">
+      <div ref={wrapperRef} className="w-[120%] -ml-[10%] flex-1 flex flex-col min-h-0 h-full">
         <VirtuosoGrid
-          style={{ height: "100%" }}
+          style={{ height: gridHeight ?? "100%" }}
           data={diseases}
           endReached={loadMore}
           // Preserve the original grid layouts
