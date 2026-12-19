@@ -141,19 +141,41 @@ body {
   background-color: var(--shape-bg-2);
 }
 
-/* Research/specialty shapes: same idea. Colors are still animated by framer-motion on a
-   specialty change (in-page), geometry is CSS. */
-.specialty-shape {
-  width: 52%;
-  height: 100%;
-  top: 0;
-  clip-path: polygon(0 0, 85% 0, 100% 100%, 0 100%);
+/* Research/specialty shapes: each <ViewTransition> snapshots a full-viewport .specialty-slab
+   so translate: -105% 0 and transform-origin: 0 100% match /design/ Main-B.dc.html. The inner
+   shape extends past the top/bottom/left edges so rotating the slab never exposes a gap.
+   Colors are transitioned in CSS on specialty/theme changes. */
+.specialty-slab {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
+.specialty-shape {
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -200%;
+  right: 0;
+  pointer-events: none;
+}
+/* Extended from polygon(0 0, 85% 0, 100% 100%, 0 100%) on width 52%, left 0 (back) / -10% (front)
+   across the 300% x 160% bleed box so the settled edges stay exact. */
 .specialty-shape--back {
-  left: 0;
+  clip-path: polygon(0 0, 80.62% 0, 84.78% 100%, 0 100%);
 }
 .specialty-shape--front {
-  left: -10%;
+  clip-path: polygon(0 0, calc(231.86% / 3) 0, calc(244.34% / 3) 100%, 0 100%);
+}
+@media (max-width: 865px) {
+  .specialty-shape--back {
+    right: calc(100% - 450px);
+    clip-path: none;
+  }
+  .specialty-shape--front {
+    right: calc(110% - 450px);
+    clip-path: none;
+  }
 }
 
 @layer utilities {

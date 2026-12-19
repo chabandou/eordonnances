@@ -24,11 +24,11 @@ export default function AnimatedBackground({ specialty, className }) {
     ? "brightness(0.6) saturate(1.1)"
     : "brightness(1) saturate(1)";
 
-  // Geometry is CSS (.specialty-shape), color is a CSS transition, enter/exit are the
-  // .diseases-bg-* view transitions (one per shape so each slides in/out on its own).
+  // Geometry is CSS (.specialty-slab + .specialty-shape), color is a CSS transition, enter/exit
+  // are the .diseases-bg-* view transitions. Each <ViewTransition> wraps a full-viewport slab so
+  // its slide distance and pivot match the mockup while the inner shape bleeds past rotated edges.
+  const slabClass = className ? `specialty-slab ${className}` : "specialty-slab";
   const shapeStyle = (backgroundColor) => ({
-    pointerEvents: "none",
-    position: "absolute",
     backgroundColor,
     filter,
     transition: `background-color ${COLOR_MORPH}, filter ${COLOR_MORPH}`,
@@ -42,10 +42,12 @@ export default function AnimatedBackground({ specialty, className }) {
         enter="diseases-bg-back-in"
         exit="diseases-bg-back-out"
       >
-        <div
-          className={`${className} specialty-shape specialty-shape--back`}
-          style={shapeStyle(bgBack)}
-        />
+        <div className={slabClass} aria-hidden="true">
+          <div
+            className="specialty-shape specialty-shape--back"
+            style={shapeStyle(bgBack)}
+          />
+        </div>
       </ViewTransition>
       <ViewTransition
         name="diseases-bg-front"
@@ -53,10 +55,12 @@ export default function AnimatedBackground({ specialty, className }) {
         enter="diseases-bg-front-in"
         exit="diseases-bg-front-out"
       >
-        <div
-          className={`${className} specialty-shape specialty-shape--front`}
-          style={shapeStyle(bgFront)}
-        />
+        <div className={slabClass} aria-hidden="true">
+          <div
+            className="specialty-shape specialty-shape--front"
+            style={shapeStyle(bgFront)}
+          />
+        </div>
       </ViewTransition>
     </>
   );

@@ -170,10 +170,7 @@ export default async function Page({ searchParams }) {
   // Opening a disease renders app/@detail/(.)diseases/[id] over this page (see app/layout.js).
   return (
     <>
-      <AnimatedBackground
-        specialty={specialty}
-        className="absolute top-0 z-[1] h-full min-w-[450px] overflow-hidden brightness-110 transition-[filter] duration-300 dark:brightness-[0.8]"
-      />
+      <AnimatedBackground specialty={specialty} />
       {/* No background color here: the app shell already paints it, and an opaque layer would
           cover the specialty shapes */}
       <div className="flex flex-col lg:flex-row h-auto min-h-screen lg:h-screen w-full overflow-y-auto lg:overflow-hidden relative">
