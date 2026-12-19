@@ -172,7 +172,7 @@ export default async function Page({ searchParams }) {
     <>
       <AnimatedBackground
         specialty={specialty}
-        className="absolute top-0 z-[1] h-full min-w-[450px] overflow-hidden brightness-110 transition-[filter] duration-300 dark:brightness-[0.8]"
+        className="absolute z-[1] brightness-110 transition-[filter] duration-300 dark:brightness-[0.8]"
       />
       {/* No background color here: the app shell already paints it, and an opaque layer would
           cover the specialty shapes */}

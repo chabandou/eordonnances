@@ -141,19 +141,32 @@ body {
   background-color: var(--shape-bg-2);
 }
 
-/* Research/specialty shapes: same idea. Colors are still animated by framer-motion on a
-   specialty change (in-page), geometry is CSS. */
+/* Research/specialty shapes: two full-width slabs carrying one skewed shape each, as in the
+   Recherche design. The slab overhangs the viewport vertically so rotating it about the
+   viewport's bottom-left corner never lifts a clipped edge into view, and the view
+   transition pseudo-elements use the same corner (81.25% of the 160%-tall slab box). */
+.specialty-slab {
+  position: absolute;
+  top: -30%;
+  left: 0;
+  right: 0;
+  height: 160%;
+  overflow: hidden;
+  pointer-events: none;
+}
 .specialty-shape {
-  width: 52%;
-  height: 100%;
+  position: absolute;
   top: 0;
-  clip-path: polygon(0 0, 85% 0, 100% 100%, 0 100%);
+  bottom: 0;
+  left: -200%;
+  transform: skewX(12.25deg);
+  transform-origin: 0 18.75%;
 }
 .specialty-shape--back {
-  left: 0;
+  right: calc(100% - 44.32%);
 }
 .specialty-shape--front {
-  left: -10%;
+  right: calc(100% - 34.26%);
 }
 
 @layer utilities {
@@ -332,28 +345,28 @@ nav {
 
 ::view-transition-new(.diseases-bg-back-in) {
   --slab-r0: -10deg;
-  transform-origin: 0 100%;
+  transform-origin: 0 81.25%;
   animation:
     vt-diseases-slab-in calc(1.3s * var(--vt-speed)) var(--vt-out) backwards,
     vt-slab-turn calc(1.7s * var(--vt-speed)) var(--vt-out-soft) backwards;
 }
 ::view-transition-new(.diseases-bg-front-in) {
   --slab-r0: -7deg;
-  transform-origin: 0 100%;
+  transform-origin: 0 81.25%;
   animation:
     vt-diseases-slab-in calc(1.25s * var(--vt-speed)) var(--vt-out) calc(0.24s * var(--vt-speed)) backwards,
     vt-slab-turn calc(1.6s * var(--vt-speed)) var(--vt-out-soft) calc(0.24s * var(--vt-speed)) backwards;
 }
 ::view-transition-old(.diseases-bg-front-out) {
   --slab-r0: -7deg;
-  transform-origin: 0 100%;
+  transform-origin: 0 81.25%;
   animation:
     vt-diseases-slab-out calc(0.55s * var(--vt-speed)) var(--vt-in) forwards,
     vt-slab-turn-out calc(0.55s * var(--vt-speed)) var(--vt-in) forwards;
 }
 ::view-transition-old(.diseases-bg-back-out) {
   --slab-r0: -10deg;
-  transform-origin: 0 100%;
+  transform-origin: 0 81.25%;
   animation:
     vt-diseases-slab-out calc(0.55s * var(--vt-speed)) var(--vt-in) calc(0.17s * var(--vt-speed)) forwards,
     vt-slab-turn-out calc(0.55s * var(--vt-speed)) var(--vt-in) calc(0.17s * var(--vt-speed)) forwards;

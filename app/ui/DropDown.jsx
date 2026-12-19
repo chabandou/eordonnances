@@ -35,7 +35,7 @@ export default function DropDown({ items, pathname, searchParams, replace, class
         onClick={() => setIsOpen(!isOpen)}
         className={styles.inputBox}
         style={{
-          backgroundColor: selectedSpecialty ? colors.g1 : "#3ddcc5"
+          backgroundColor: selectedSpecialty ? colors.g1 : "#00b096"
         }}
       >
         <div className={styles.iconWrapper}>

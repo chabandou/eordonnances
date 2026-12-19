@@ -42,10 +42,12 @@ export default function AnimatedBackground({ specialty, className }) {
         enter="diseases-bg-back-in"
         exit="diseases-bg-back-out"
       >
-        <div
-          className={`${className} specialty-shape specialty-shape--back`}
-          style={shapeStyle(bgBack)}
-        />
+        <div className={`${className} specialty-slab specialty-slab--back`}>
+          <div
+            className="specialty-shape specialty-shape--back"
+            style={shapeStyle(bgBack)}
+          />
+        </div>
       </ViewTransition>
       <ViewTransition
         name="diseases-bg-front"
@@ -53,10 +55,12 @@ export default function AnimatedBackground({ specialty, className }) {
         enter="diseases-bg-front-in"
         exit="diseases-bg-front-out"
       >
-        <div
-          className={`${className} specialty-shape specialty-shape--front`}
-          style={shapeStyle(bgFront)}
-        />
+        <div className={`${className} specialty-slab specialty-slab--front`}>
+          <div
+            className="specialty-shape specialty-shape--front"
+            style={shapeStyle(bgFront)}
+          />
+        </div>
       </ViewTransition>
     </>
   );
