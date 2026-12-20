@@ -1,8 +1,5 @@
-import { connectToMongoDB } from "@/app/libs/mongodb";
-import { sanitizeSearchQuery } from "@/app/libs/validation/sanitize";
-import { searchQuerySchema, validateData } from "@/app/libs/validation/schemas";
+import { getSpecialties, listDiseases } from "@/app/libs/diseases";
 import InfiniteDiseaseList from "@/app/ui/index/InfiniteDiseaseList";
-import Disease from "@/models/diseaseModel";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Search from "../ui/search";
@@ -11,10 +8,10 @@ import AnimatedBackground from "@/app/ui/diseases/AnimatedBackground";
 import { SITE_URL, sharedOpenGraph } from "@/app/libs/seo";
 
 
+import { searchQuerySchema, validateData } from "@/app/libs/validation/schemas";
+
 // Cache specialty list for 1 hour
 export const revalidate = 3600;
-
-const ITEMS_PER_PAGE = 20;
 
 // Generate dynamic metadata based on search params
 export async function generateMetadata({ searchParams }) {
@@ -52,65 +49,6 @@ export async function generateMetadata({ searchParams }) {
   };
 }
 
-// Optimized: Get specialties from distinct query instead of fetching all diseases
-async function getSpecialties() {
-  try {
-    await connectToMongoDB(`getSpecialties`);
-
-    // Use distinct() for much faster query - only gets unique specialties
-    const specialties = await Disease.distinct("disease.specialty");
-
-    return specialties.filter(Boolean); // Remove any null/undefined values
-  } catch (error) {
-    console.error("Error fetching specialties:", error);
-    // Return empty array as fallback - app can still work without specialty filter
-    return [];
-  }
-}
-
-// Optimized: Simple query for initial diseases
-async function getDiseases(q, specialty) {
-  try {
-    // Sanitize search inputs to prevent injection
-    const sanitizedQ = sanitizeSearchQuery(q);
-    const sanitizedSpecialty = sanitizeSearchQuery(specialty);
-
-    // Build query once
-    const matchQuery = {};
-    if (sanitizedQ)
-      matchQuery["disease.name"] = { $regex: sanitizedQ, $options: "i" };
-    if (sanitizedSpecialty)
-      matchQuery["disease.specialty"] = {
-        $regex: sanitizedSpecialty,
-        $options: "i",
-      };
-
-    await connectToMongoDB("getDiseases");
-
-    // Simple aggregation to get just the first batch of data
-    const diseases = await Disease.aggregate([
-      { $match: matchQuery },
-      { $project: { Rx: 0, DDx: 0, Dx: 0 } }, // Optimize: exclude heavy fields
-      { $limit: ITEMS_PER_PAGE },
-    ]);
-
-    // Convert to plain JavaScript objects
-    return JSON.parse(JSON.stringify(diseases));
-  } catch (error) {
-    console.error("Error fetching diseases:", error);
-
-    // Check if it's a MongoDB connection error
-    if (error.name === "MongooseError" || error.name === "MongoError") {
-      throw new Error(
-        "Erreur de connexion à la base de données. Veuillez réessayer plus tard.",
-      );
-    }
-
-    // Rethrow other errors to be caught by error boundary
-    throw error;
-  }
-}
-
 // Loading component
 function DiseasesLoading() {
   return (
@@ -142,9 +80,9 @@ export default async function Page({ searchParams }) {
   // Parallel execution of independent queries
   // We fetch specialties (for the filter dropdown) and the main disease list simultaneously
   // to prevent a waterfall effect and improve page load speed.
-  const [specialtiesArray, diseases] = await Promise.all([
+  const [specialtiesArray, { diseases, total }] = await Promise.all([
     getSpecialties(),
-    getDiseases(q, specialty),
+    listDiseases({ q, specialty, page: 1 }),
   ]);
 
   // Structured data for search results
@@ -240,10 +178,13 @@ export default async function Page({ searchParams }) {
                     </p>
                   </div>
                 ) : (
+                  // Remount on new search/filter so state starts from the fresh server list
                   <InfiniteDiseaseList
+                    key={`${q}|${specialty}`}
                     q={q}
                     specialty={specialty}
                     initialDiseases={diseases}
+                    initialCount={total}
                   />
                 )}
               </div>

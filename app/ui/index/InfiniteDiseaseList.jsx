@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useCallback, useLayoutEffect, useRef } from "react";
 import { VirtuosoGrid } from "react-virtuoso";
 import DiseaseCard from "./DiseaseCard";
 import { getDiseasesWithCountAction } from "@/app/actions/diseaseActions";
@@ -47,13 +47,6 @@ export default function InfiniteDiseaseList({ initialDiseases, q, specialty, ini
       window.removeEventListener("resize", measure);
     };
   }, [diseases.length]);
-
-  // Reset state when q or specialty changes (to handle client-side searches if any)
-  useEffect(() => {
-    setDiseases(initialDiseases);
-    setCurrentPage(1);
-    setHasMore(initialDiseases.length < initialCount);
-  }, [initialDiseases, initialCount, q, specialty]);
 
   const loadMore = useCallback(async () => {
     if (isLoading || !hasMore) return;

@@ -1,21 +1,20 @@
 import Disease from "@/models/diseaseModel";
 import { connectToMongoDB } from "@/app/libs/mongodb";
+import { listDiseases, DISEASES_PAGE_SIZE } from "@/app/libs/diseases";
+import { requireAdmin } from "@/app/libs/auth";
 import { NextResponse } from "next/server";
 import { validateData, searchQuerySchema, deleteDiseaseSchema } from "@/app/libs/validation/schemas";
-import { sanitizeSearchQuery } from "@/app/libs/validation/sanitize";
 import { isValidObjectId } from "@/app/libs/errors/errorHandler";
-
-const ITEMS_PER_PAGE = 25;
 
 export async function GET(request) {
   try {
     const searchParams = request.nextUrl.searchParams;
-    
+
     // Extract and validate search parameters
     const rawParams = {
-      page: searchParams.get("page"),
-      q: searchParams.get("q"),
-      specialty: searchParams.get("specialty"),
+      page: searchParams.get("page") ?? undefined,
+      q: searchParams.get("q") ?? undefined,
+      specialty: searchParams.get("specialty") ?? undefined,
     };
 
     const validation = validateData(searchQuerySchema, rawParams);
@@ -31,37 +30,21 @@ export async function GET(request) {
       );
     }
 
-    const { page: currentPage, q, specialty } = validation.data;
-    const offset = (currentPage - 1) * ITEMS_PER_PAGE;
-
-    await connectToMongoDB("getDiseases");
-
-    // Sanitize search inputs
-    const sanitizedQ = sanitizeSearchQuery(q);
-    const sanitizedSpecialty = sanitizeSearchQuery(specialty);
-
-    // Build query
-    const query = {};
-    if (sanitizedQ) {
-      query["disease.name"] = { $regex: sanitizedQ, $options: "i" };
-    }
-    if (sanitizedSpecialty) {
-      query["disease.specialty"] = { $regex: sanitizedSpecialty, $options: "i" };
-    }
-
-    // Execute query
-    const diseases = await Disease.aggregate([
-      { $match: query },
-      { $project: { Rx: 0, DDx: 0, Dx: 0 } },
-    ])
-      .limit(ITEMS_PER_PAGE)
-      .skip(offset);
+    const { page, q, specialty } = validation.data;
+    const { diseases, total, hasMore } = await listDiseases({
+      q,
+      specialty,
+      page,
+      pageSize: DISEASES_PAGE_SIZE,
+    });
 
     return NextResponse.json({
       success: true,
       diseases,
-      page: currentPage,
-      itemsPerPage: ITEMS_PER_PAGE,
+      page,
+      itemsPerPage: DISEASES_PAGE_SIZE,
+      total,
+      hasMore,
     });
   } catch (error) {
     console.error("GET /api/disease error:", error);
@@ -76,6 +59,9 @@ export async function GET(request) {
 }
 
 export async function DELETE(request) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+
   try {
     const id = request.nextUrl.searchParams.get("id");
 

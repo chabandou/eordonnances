@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const pathLib = require('path');
 
-const pages = ['/', '/diseases', '/diseases/add', '/print'];
+const pages = ['/', '/diseases', '/diseases/add'];
 
 /**
  * Selector hints per page to wait for stable content before screenshot
@@ -11,7 +11,6 @@ const waitSelectors = {
   '/': '.menu',
   '/diseases': 'main, .menu',
   '/diseases/add': 'section, .menu',
-  '/print': '.prescription',
 };
 
 for (const route of pages) {

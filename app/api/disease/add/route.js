@@ -2,10 +2,15 @@ import { sendEmail } from "../../../libs/mail";
 import { NextResponse } from "next/server";
 import { validateData, createDiseaseSchema } from "@/app/libs/validation/schemas";
 import { sanitizeDiseaseData } from "@/app/libs/validation/sanitize";
+import { requireAdmin } from "@/app/libs/auth";
+import { getMedData, normalizeRxSections } from "@/app/libs/rx";
 import { connectToMongoDB } from "@/app/libs/mongodb";
 import Disease from "@/models/diseaseModel";
 
 export async function POST(request) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+
   try {
     // Parse request body
     const rawData = await request.json();
@@ -32,10 +37,11 @@ export async function POST(request) {
     // Connect to database
     await connectToMongoDB("addDisease");
 
-    // Check if disease already exists
+    // Check if disease already exists (escape user input so it's a literal, not a regex)
+    const escapedName = validatedData.disease.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const existingDisease = await Disease.findOne({
       "disease.name": {
-        $regex: new RegExp(`^${validatedData.disease.name}$`, "i"),
+        $regex: new RegExp(`^${escapedName}$`, "i"),
       },
     });
 
@@ -55,6 +61,25 @@ export async function POST(request) {
 
     // Send email notification (optional - don't fail if email fails)
     try {
+      const rxText = normalizeRxSections(validatedData.Rx)
+        .flatMap((section) =>
+          section.items.map((item, index) => {
+            const med = getMedData(item);
+            const instructions = Array.isArray(med.instructions)
+              ? med.instructions.join(" | ")
+              : med.instructions;
+            return [
+              `${section.title ? `[${section.title}] ` : ""}${index + 1}. ${med.name}`,
+              med.dosage && `   - Dosage: ${med.dosage}`,
+              med.quantity && `   - Quantité: ${med.quantity}`,
+              `   - Instructions: ${instructions || "N/A"}`,
+            ]
+              .filter(Boolean)
+              .join("\n");
+          })
+        )
+        .join("\n") || "Aucun médicament";
+
       await sendEmail({
         subject: "Nouvelle Ordonnance ajoutée",
         body: `
@@ -65,12 +90,7 @@ export async function POST(request) {
           Définition: ${validatedData.disease.definition}
           
           Médicaments (Rx):
-          ${validatedData.Rx?.map((rx, index) => `
-            ${index + 1}. ${rx.mdc}
-               - Dosage: ${rx.dosage}
-               - Quantité: ${rx.quantity}
-               - Instructions: ${rx.instructions || "N/A"}
-          `).join("\n") || "Aucun médicament"}
+          ${rxText}
         `,
       });
     } catch (emailError) {

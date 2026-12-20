@@ -99,7 +99,11 @@ A web application designed to help junior doctors quickly find appropriate medic
 
    ```env
    DB_URL=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/eordonnances
+   ADMIN_USER=admin
+   ADMIN_PASSWORD=<a long random password>
    ```
+
+   `ADMIN_USER` and `ADMIN_PASSWORD` protect the add page (`/diseases/add`) and the write endpoints. Writes are refused while they are unset.
 
 4. **Run development server**
 
@@ -142,23 +146,19 @@ A web application designed to help junior doctors quickly find appropriate medic
 ```
 eordonnances/
 ├── app/
-│   ├── api/                    # API Routes
-│   │   ├── disease/           # Disease CRUD operations
-│   │   ├── medications/       # Medication endpoints
-│   │   └── mdcDB/             # Medication database
+│   ├── api/                    # Public API routes (/api/disease, /api/disease/add)
+│   ├── actions/                # Server Actions (pagination)
 │   ├── ui/                     # Reusable components
 │   │   ├── Navbar.jsx
 │   │   ├── SpecialtyCards.jsx
 │   │   ├── ThemeContext.jsx
 │   │   └── icons/             # Medical specialty icons
 │   ├── diseases/              # Disease pages
-│   ├── libs/                  # Utility functions
+│   ├── libs/                  # Shared libs (data layer, mongodb, auth, rx)
 │   ├── layout.js              # Root layout
 │   └── page.jsx               # Home page
 ├── models/                    # Mongoose schemas
-│   ├── diseaseModel.js
-│   ├── medicationModel.js
-│   └── DDxModel.js
+│   └── diseaseModel.js
 ├── public/                    # Static assets (SVGs)
 ├── .env                       # Environment variables
 ├── next.config.mjs            # Next.js configuration
@@ -168,34 +168,26 @@ eordonnances/
 
 ## API Endpoints
 
+All queries go through the data layer in `app/libs/diseases.js` (`listDiseases`, `getDisease`, `getSpecialties`). Pages and Server Actions call it directly; the route handlers below are the public HTTP surface.
+
 ### Diseases
 
 **GET /api/disease**
 
-- Retrieve paginated disease list
+- Retrieve paginated disease list (public)
 - Query params: `page`, `q` (search), `specialty`
-- Returns: Array of diseases with pagination
+- Returns: `{ success, diseases, page, itemsPerPage, total, hasMore }`
 
-**POST /api/disease**
+**POST /api/disease/add**
 
-- Create new disease (currently disabled)
-- Body: Disease object with name, specialty, definition
+- Create new disease (admin only, HTTP Basic auth)
+- Body: Disease object with name, specialty, definition, Rx
+- Returns 401 without valid `ADMIN_USER` / `ADMIN_PASSWORD` credentials
 
 **DELETE /api/disease**
 
-- Delete disease by ID
+- Delete disease by ID (admin only, HTTP Basic auth)
 - Query param: `id`
-
-### Medications
-
-**GET /api/medications/[name]**
-
-- Search medications by name
-- Returns: Medication details
-
-**GET /api/mdcDB**
-
-- Access medication database
 
 ## Data Models
 
@@ -302,12 +294,13 @@ Required for development:
 
 ```env
 DB_URL=mongodb://connection-string
+ADMIN_USER=admin                       # HTTP Basic auth for add page / write endpoints
+ADMIN_PASSWORD=long-random-password    # HTTP Basic auth for add page / write endpoints
 ```
 
 Optional (prepared for future use):
 
 ```env
-POSTGRES_URL=          # For Vercel Postgres
 NODEMAILER_USER=       # For email functionality
 NODEMAILER_PASSWORD=   # For email functionality
 ```

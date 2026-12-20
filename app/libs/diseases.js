@@ -2,15 +2,58 @@ import { cache } from "react";
 import { connectToMongoDB } from "@/app/libs/mongodb";
 import { sharedOpenGraph } from "@/app/libs/seo";
 import { getSpecialtyName } from "@/app/libs/specialtyName";
+import { sanitizeSearchQuery } from "@/app/libs/validation/sanitize";
 import Disease from "@/models/diseaseModel";
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
+export const DISEASES_PAGE_SIZE = 20;
 
 export function isValidDiseaseId(id) {
   return typeof id === "string" && OBJECT_ID.test(id);
 }
 
 export { getSpecialtyName };
+
+const LIST_PROJECTION = { Rx: 0, DDx: 0, Dx: 0 };
+
+// One page of the disease list plus the total matching the same filters.
+export async function listDiseases({ q = "", specialty = "", page = 1, pageSize = DISEASES_PAGE_SIZE } = {}) {
+  const sanitizedQ = sanitizeSearchQuery(q);
+  const sanitizedSpecialty = sanitizeSearchQuery(specialty);
+  const safePage = Number.isInteger(page) && page > 0 ? page : 1;
+  const offset = (safePage - 1) * pageSize;
+
+  const matchQuery = {};
+  if (sanitizedQ) matchQuery["disease.name"] = { $regex: sanitizedQ, $options: "i" };
+  if (sanitizedSpecialty) matchQuery["disease.specialty"] = { $regex: sanitizedSpecialty, $options: "i" };
+
+  await connectToMongoDB("listDiseases");
+  const result = await Disease.aggregate([
+    { $match: matchQuery },
+    {
+      $facet: {
+        metadata: [{ $count: "total" }],
+        data: [{ $project: LIST_PROJECTION }, { $skip: offset }, { $limit: pageSize }],
+      },
+    },
+  ]);
+
+  const total = result[0]?.metadata[0]?.total || 0;
+  const diseases = JSON.parse(JSON.stringify(result[0]?.data || []));
+
+  return { diseases, total, hasMore: offset + diseases.length < total };
+}
+
+export async function getSpecialties() {
+  try {
+    await connectToMongoDB("getSpecialties");
+    const specialties = await Disease.distinct("disease.specialty");
+    return specialties.filter(Boolean);
+  } catch (error) {
+    console.error("Error fetching specialties:", error);
+    return [];
+  }
+}
 
 // Full disease record as a plain object, or null if it doesn't exist.
 // cache() dedupes the metadata + page calls within one request.
