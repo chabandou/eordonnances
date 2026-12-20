@@ -1,5 +1,7 @@
 import { cache } from "react";
 import { connectToMongoDB } from "@/app/libs/mongodb";
+import { FR_COLLATION } from "@/app/libs/collation";
+import { accentInsensitivePattern } from "@/app/libs/regex";
 import { sharedOpenGraph } from "@/app/libs/seo";
 import { getSpecialtyName } from "@/app/libs/specialtyName";
 import { sanitizeSearchQuery } from "@/app/libs/validation/sanitize";
@@ -18,13 +20,13 @@ const LIST_PROJECTION = { Rx: 0, DDx: 0, Dx: 0 };
 
 // One page of the disease list plus the total matching the same filters.
 export async function listDiseases({ q = "", specialty = "", page = 1, pageSize = DISEASES_PAGE_SIZE } = {}) {
-  const sanitizedQ = sanitizeSearchQuery(q);
   const sanitizedSpecialty = sanitizeSearchQuery(specialty);
   const safePage = Number.isInteger(page) && page > 0 ? page : 1;
   const offset = (safePage - 1) * pageSize;
 
   const matchQuery = {};
-  if (sanitizedQ) matchQuery["disease.name"] = { $regex: sanitizedQ, $options: "i" };
+  // q is already trimmed and capped at 200 by searchQuerySchema; escaping is all it needs.
+  if (q) matchQuery["disease.name"] = { $regex: accentInsensitivePattern(q), $options: "i" };
   if (sanitizedSpecialty) matchQuery["disease.specialty"] = { $regex: sanitizedSpecialty, $options: "i" };
 
   await connectToMongoDB("listDiseases");
@@ -33,10 +35,15 @@ export async function listDiseases({ q = "", specialty = "", page = 1, pageSize 
     {
       $facet: {
         metadata: [{ $count: "total" }],
-        data: [{ $project: LIST_PROJECTION }, { $skip: offset }, { $limit: pageSize }],
+        data: [
+          { $project: LIST_PROJECTION },
+          { $sort: { "disease.name": 1, _id: 1 } },
+          { $skip: offset },
+          { $limit: pageSize },
+        ],
       },
     },
-  ]);
+  ]).collation(FR_COLLATION);
 
   const total = result[0]?.metadata[0]?.total || 0;
   const diseases = JSON.parse(JSON.stringify(result[0]?.data || []));
