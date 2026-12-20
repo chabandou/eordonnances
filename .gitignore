@@ -47,3 +47,6 @@ diseaseSchemas.js
 
 
 test-results/*
+
+# migration backups
+backups/

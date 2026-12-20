@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { canonicalSpecialty, SPECIALTY_NAMES } from '../specialties.js';
 
 /**
  * Validation schemas for eOrdonnances
@@ -6,28 +7,7 @@ import { z } from 'zod';
  */
 
 // Specialty validation - must be one of the defined specialties
-const VALID_SPECIALTIES = [
-  'Dermatologie',
-  'Cardiologie',
-  'Gastro-entérologie',
-  'Urologie',
-  'Neurologie',
-  'Pneumologie',
-  'Gynécologie',
-  'Gynéco-Obstétrique',
-  'ORL',
-  'Oto-rhino-laryngologie',
-  'Urgences',
-  'Chirurgie',
-  'Ophtalmologie',
-  'Infectiologie',
-  'Médecine générale',
-  'Pédiatrie',
-  'Psychiatrie',
-  'Rhumatologie',
-  'Oncologie',
-  'Orthopédie',
-];
+const VALID_SPECIALTIES = SPECIALTY_NAMES;
 
 const rxText = (max) => z.string().trim().max(max);
 
@@ -142,6 +122,7 @@ export const searchQuerySchema = z.object({
     .string()
     .max(100, 'La spécialité ne peut pas dépasser 100 caractères')
     .trim()
+    .transform((value) => canonicalSpecialty(value) ?? '')
     .optional()
     .default(''),
   

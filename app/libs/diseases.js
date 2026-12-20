@@ -3,8 +3,8 @@ import { connectToMongoDB } from "@/app/libs/mongodb";
 import { FR_COLLATION } from "@/app/libs/collation";
 import { accentInsensitivePattern } from "@/app/libs/regex";
 import { sharedOpenGraph } from "@/app/libs/seo";
+import { canonicalSpecialty, SPECIALTY_NAMES } from "@/app/libs/specialties";
 import { getSpecialtyName } from "@/app/libs/specialtyName";
-import { sanitizeSearchQuery } from "@/app/libs/validation/sanitize";
 import Disease from "@/models/diseaseModel";
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
@@ -20,14 +20,15 @@ const LIST_PROJECTION = { Rx: 0, DDx: 0, Dx: 0 };
 
 // One page of the disease list plus the total matching the same filters.
 export async function listDiseases({ q = "", specialty = "", page = 1, pageSize = DISEASES_PAGE_SIZE } = {}) {
-  const sanitizedSpecialty = sanitizeSearchQuery(specialty);
+  const canonicalSpecialtyFilter = canonicalSpecialty(specialty);
   const safePage = Number.isInteger(page) && page > 0 ? page : 1;
   const offset = (safePage - 1) * pageSize;
 
   const matchQuery = {};
   // q is already trimmed and capped at 200 by searchQuerySchema; escaping is all it needs.
   if (q) matchQuery["disease.name"] = { $regex: accentInsensitivePattern(q), $options: "i" };
-  if (sanitizedSpecialty) matchQuery["disease.specialty"] = { $regex: sanitizedSpecialty, $options: "i" };
+  // Exact match; an unknown specialty means no filter. MongoDB also matches array elements.
+  if (canonicalSpecialtyFilter) matchQuery["disease.specialty"] = canonicalSpecialtyFilter;
 
   await connectToMongoDB("listDiseases");
   const result = await Disease.aggregate([
@@ -54,8 +55,13 @@ export async function listDiseases({ q = "", specialty = "", page = 1, pageSize 
 export async function getSpecialties() {
   try {
     await connectToMongoDB("getSpecialties");
-    const specialties = await Disease.distinct("disease.specialty");
-    return specialties.filter(Boolean);
+    const rawSpecialties = await Disease.distinct("disease.specialty");
+    const present = new Set();
+    for (const value of rawSpecialties) {
+      const canonical = canonicalSpecialty(value);
+      if (canonical) present.add(canonical);
+    }
+    return SPECIALTY_NAMES.filter((name) => present.has(name));
   } catch (error) {
     console.error("Error fetching specialties:", error);
     return [];
