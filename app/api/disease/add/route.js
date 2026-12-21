@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { validateData, createDiseaseSchema } from "@/app/libs/validation/schemas";
 import { sanitizeDiseaseData } from "@/app/libs/validation/sanitize";
 import { requireAdmin } from "@/app/libs/auth";
+import { FR_COLLATION } from "@/app/libs/collation";
 import { normalizeRx } from "@/app/libs/rx";
 import { connectToMongoDB } from "@/app/libs/mongodb";
 import Disease from "@/models/diseaseModel";
@@ -41,13 +42,10 @@ export async function POST(request) {
     // Connect to database
     await connectToMongoDB("addDisease");
 
-    // Check if disease already exists (escape user input so it's a literal, not a regex)
-    const escapedName = validatedData.disease.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // Check if disease already exists (same collation as the unique index)
     const existingDisease = await Disease.findOne({
-      "disease.name": {
-        $regex: new RegExp(`^${escapedName}$`, "i"),
-      },
-    });
+      "disease.name": validatedData.disease.name,
+    }).collation(FR_COLLATION);
 
     if (existingDisease) {
       return NextResponse.json(

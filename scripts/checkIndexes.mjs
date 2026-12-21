@@ -28,6 +28,11 @@ async function checkIndexes() {
     const indexes = await Disease.collection.getIndexes();
     
     const requiredIndexes = [
+      'disease_name_unique_ci',
+      'specialty_name_fr'
+    ];
+
+    const unusedIndexes = [
       'disease_name_text',
       'disease_specialty',
       'specialty_name_compound',
@@ -37,8 +42,9 @@ async function checkIndexes() {
     console.log('📋 Current Indexes:');
     Object.keys(indexes).forEach(indexName => {
       const isRequired = requiredIndexes.includes(indexName);
-      const icon = isRequired ? '✅' : '📌';
-      console.log(`  ${icon} ${indexName}`);
+      const isUnused = unusedIndexes.includes(indexName);
+      const icon = isRequired ? '✅' : isUnused ? '⚠️ ' : '📌';
+      console.log(`  ${icon} ${indexName}${isUnused ? ' (unused, left in place)' : ''}`);
     });
 
     console.log('\n🎯 Required Indexes Status:');
@@ -55,7 +61,7 @@ async function checkIndexes() {
 
     if (missingIndexes.length > 0) {
       console.log('\n⚠️  Some indexes are missing!');
-      console.log('   Run: npm run create-indexes');
+      console.log('   Run: bun run create-indexes');
     } else {
       console.log('\n🎉 All required indexes are in place!');
       console.log('   Your database is fully optimized.');
