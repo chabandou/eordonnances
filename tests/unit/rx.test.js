@@ -102,6 +102,18 @@ describe("normalizeRx", () => {
     }
   });
 
+  it("drops a stray Mongo _id on items, top-level and nested", () => {
+    const rx = normalizeRx([
+      {
+        _id: "65d7af68787151eebc5712ba",
+        name: "Vit C",
+        alternative: [{ _id: "x", name: "Autre" }],
+      },
+    ]);
+    expect(items(rx)).toEqual([{ name: "Vit C", alternative: [{ name: "Autre" }] }]);
+    expect(rxSchema.safeParse(rx).success).toBe(true);
+  });
+
   it("keeps unknown item keys so the strict schema fails loudly", () => {
     const rx = normalizeRx([{ name: "A", foo: "bar" }]);
     expect(items(rx)[0].foo).toBe("bar");

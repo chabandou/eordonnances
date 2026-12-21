@@ -44,7 +44,8 @@ function normalizeItem(item) {
   }
 
   for (const key of Object.keys(item)) {
-    if (!LEGACY_KEYS.has(key)) out[key] = item[key];
+    // Mongo left an _id on a couple of hand-inserted items; it is noise, not content.
+    if (key !== "_id" && !LEGACY_KEYS.has(key)) out[key] = item[key];
   }
 
   return out;
