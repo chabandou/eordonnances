@@ -1,7 +1,7 @@
 "use client";
 
 import Rx from "@/app/ui/icons/Rx";
-import { getMedData, normalizeRxSections } from "@/app/libs/rx";
+import { normalizeRx } from "@/app/libs/rx";
 import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import { Suspense, use, useEffect, useRef } from "react";
 
@@ -132,22 +132,21 @@ function MedicationList({ medications, containerRef }) {
         }
     }, [medications, containerRef]);
 
-    // --- DATA NORMALIZATION --- (Rx can be an array or an object of categories)
-    const normalizedSections = normalizeRxSections(medications);
+    // Defensive until the project owner applies the Rx migration.
+    const sections = normalizeRx(medications);
 
-    const renderInstructions = (instr) => {
-        if (!instr) return;
-        if (Array.isArray(instr)) {
-            return (
-                <ul className="list-disc pl-4 space-y-1">
-                    {instr.map((i, idx) => <li key={idx}>{i}</li>)}
-                </ul>
-            );
-        }
-        return instr;
+    const renderInstructions = (instructions) => {
+        if (!instructions?.length) return;
+        // A single instruction has always rendered as plain text, not as a list.
+        if (instructions.length === 1) return instructions[0];
+        return (
+            <ul className="list-disc pl-4 space-y-1">
+                {instructions.map((i, idx) => <li key={idx}>{i}</li>)}
+            </ul>
+        );
     };
 
-    if (normalizedSections.length === 0) {
+    if (sections.length === 0) {
         return (
             <p className="text-center text-gray-400 italic py-10">
                 Aucun médicament listé.
@@ -155,7 +154,7 @@ function MedicationList({ medications, containerRef }) {
         );
     }
 
-    return normalizedSections.map((section, sectionIdx) => (
+    return sections.map((section, sectionIdx) => (
         <div key={sectionIdx} className="space-y-6">
             {/* Section Header if exists */}
             {section.title && (
@@ -164,8 +163,7 @@ function MedicationList({ medications, containerRef }) {
                 </h3>
             )}
 
-            {section.items.map((rawMed, medIdx) => {
-                const med = getMedData(rawMed);
+            {section.items.map((med, medIdx) => {
                 const displayIndex = (medIdx + 1).toString().padStart(2, "0");
 
                 return (
@@ -202,9 +200,9 @@ function MedicationList({ medications, containerRef }) {
                         </div>
 
                         {/* Notes */}
-                        {med.notes && (
+                        {med.note && (
                             <p className="text-gray-400 text-xs mt-2 italic border-l-2 border-gray-200 pl-2">
-                                Note : {med.notes}
+                                Note : {med.note}
                             </p>
                         )}
                     </div>

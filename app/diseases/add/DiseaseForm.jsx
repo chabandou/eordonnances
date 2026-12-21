@@ -36,7 +36,7 @@ export default function DiseaseForm() {
       name: "",
       specialty: "",
       definition: "",
-      Rx: [{ mdc: "", dosage: "", quantity: "", instructions: "" }],
+      Rx: [{ name: "", dosage: "", quantity: "", instructions: "" }],
     },
     // Validation only on submit as requested
     mode: "onSubmit",
@@ -107,7 +107,7 @@ export default function DiseaseForm() {
           definition: data.definition,
         },
         Rx: data.Rx.map(rx => ({
-          mdc: rx.mdc?.trim(),
+          name: rx.name?.trim(),
           dosage: rx.dosage?.trim(),
           quantity: rx.quantity?.trim(),
           instructions: rx.instructions?.trim(),
@@ -279,12 +279,12 @@ export default function DiseaseForm() {
                           <div className="flex-grow flex flex-col gap-1">
                             <label className="text-xs font-bold text-gray-500 uppercase">Médicament</label>
                             <input
-                              {...register(`Rx.${index}.mdc`, { required: "Requis" })}
+                              {...register(`Rx.${index}.name`, { required: "Requis" })}
                               placeholder="Nom du médicament"
                               className="w-full bg-transparent border-b border-gray-300 focus:border-[var(--brand-color)] outline-none py-1 font-bold text-gray-800 placeholder:text-gray-300 transition-colors"
                               style={{ '--brand-color': darker }}
                             />
-                            {errors.Rx?.[index]?.mdc && <p className="text-red-500 text-[10px]">{errors.Rx[index].mdc.message}</p>}
+                            {errors.Rx?.[index]?.name && <p className="text-red-500 text-[10px]">{errors.Rx[index].name.message}</p>}
                           </div>
                           <div className="w-1/3 flex flex-col gap-1">
                             <label className="text-xs font-bold text-gray-500 uppercase">Qté</label>
@@ -333,7 +333,7 @@ export default function DiseaseForm() {
                   onClick={() => {
                     // shouldFocus: false — append() focuses the new field, and that focus jumps
                     // the panel to it instantly. Focused below instead, without scrolling.
-                    append({ mdc: "", dosage: "", quantity: "", instructions: "" }, { shouldFocus: false });
+                    append({ name: "", dosage: "", quantity: "", instructions: "" }, { shouldFocus: false });
                     focusRow(fields.length);
                     // The row already occupies its height, so this runs with the reveal.
                     scrollToRow(fields.length);

@@ -11,27 +11,33 @@ const VALID_SPECIALTIES = SPECIALTY_NAMES;
 
 const rxText = (max) => z.string().trim().max(max);
 
-// One prescribed item. The add form writes `mdc`; imported/legacy records use `name`.
-export const rxItemSchema = z
-  .object({
-    mdc: rxText(200).optional(),
-    name: rxText(200).optional(),
-    dosage: z.union([rxText(200), z.array(rxText(200)).max(10)]).optional(),
-    quantity: rxText(100).optional(),
-    instructions: z.union([rxText(1000), z.array(rxText(1000)).max(20)]).optional(),
-    note: rxText(1000).optional(),
-  })
-  .refine((item) => Boolean(item.mdc || item.name), {
-    message: "Le nom du médicament est requis",
-  });
+// One prescribed item, canonical shape. `alternative` is recursive; Mixed in Mongoose,
+// validated here.
+export const rxItemSchema = z.lazy(() =>
+  z
+    .object({
+      name: rxText(300).min(1, "Le nom du médicament est requis"),
+      dosage: rxText(200).optional(),
+      quantity: rxText(100).optional(),
+      instructions: z.array(rxText(1000)).max(20).optional(),
+      note: rxText(1000).optional(),
+      alternative: z.array(rxItemSchema).optional(),
+    })
+    // Unknown keys fail loudly instead of being silently stripped.
+    .strict(),
+);
 
-const rxEntrySchema = z.union([rxItemSchema, rxText(500).min(1)]);
-
-// Rx is stored in two shapes: an array of items, or categories mapping to an array/single item.
-export const rxSchema = z.union([
-  z.array(rxEntrySchema).max(50),
-  z.record(rxText(100).min(1), z.union([z.array(rxEntrySchema).max(50), rxEntrySchema])),
-]);
+// Rx is an array of sections; a plain array of items is one section with a null title.
+export const rxSchema = z
+  .array(
+    z
+      .object({
+        title: rxText(100).nullable(),
+        items: z.array(rxItemSchema).max(50),
+      })
+      .strict(),
+  )
+  .max(50);
 
 // Base disease schema
 export const diseaseSchema = z.object({

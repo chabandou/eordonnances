@@ -1,30 +1,83 @@
-// Rx data is stored as Mixed in MongoDB and comes in two shapes:
-// 1. An Array of medication objects/strings.
-// 2. An Object where keys are categories (e.g. "Adultes") and values are Arrays/Strings.
+// Canonical Rx shape: [{ title: string | null, items: [Item] }]
+// Item: { name, dosage?, quantity?, instructions?: string[], note?, alternative?: Item[] }
+//
+// Stored Rx used to be Mixed and came in two container shapes (an array of items, or an
+// object keyed by category) with inconsistent item keys. normalizeRx turns any of them into
+// the canonical shape and is idempotent: canonical input comes back unchanged.
 
-// Normalizes Rx into [{ title, items }] sections
-export function normalizeRxSections(medications) {
-  if (!medications) return [];
-  if (Array.isArray(medications)) return [{ title: null, items: medications }];
-  if (typeof medications === "object") {
-    return Object.entries(medications).map(([key, value]) => ({
-      title: key, // e.g., "Adultes", "Enfants"
-      items: Array.isArray(value) ? value : [value],
-    }));
+const LEGACY_KEYS = new Set([
+  "name",
+  "mdc",
+  "dosage",
+  "quantity",
+  "instructions",
+  "Instructions",
+  "note",
+  "alternative",
+]);
+
+// Unknown keys are carried over so the strict Zod schema fails loudly instead of silently
+// dropping data (which is how `alternative` disappeared before).
+function normalizeItem(item) {
+  if (typeof item === "string") return { name: item };
+  if (!item || typeof item !== "object" || Array.isArray(item)) return { name: item };
+
+  const out = {};
+  const name = item.name ?? item.mdc;
+  if (name !== undefined) out.name = name;
+
+  // The UI has always shown a dosage list joined with " | ".
+  if (item.dosage != null) {
+    out.dosage = Array.isArray(item.dosage) ? item.dosage.join(" | ") : item.dosage;
   }
-  // Fallback for single string or unknown
-  return [{ title: null, items: [medications] }];
+  if (item.quantity != null) out.quantity = item.quantity;
+
+  const instructions = item.instructions ?? item.Instructions;
+  if (instructions != null) {
+    out.instructions = Array.isArray(instructions) ? instructions : [instructions];
+  }
+  if (item.note != null) out.note = item.note;
+
+  if (item.alternative != null) {
+    const alternatives = Array.isArray(item.alternative) ? item.alternative : [item.alternative];
+    out.alternative = alternatives.map(normalizeItem);
+  }
+
+  for (const key of Object.keys(item)) {
+    if (!LEGACY_KEYS.has(key)) out[key] = item[key];
+  }
+
+  return out;
 }
 
-// Extracts medication fields safely
-export function getMedData(med) {
-  if (typeof med === "string") return { name: med };
+const isSection = (value) =>
+  Boolean(value) &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  Array.isArray(value.items) &&
+  "title" in value &&
+  Object.keys(value).every((key) => key === "title" || key === "items");
 
-  return {
-    name: med.name || med.mdc || "Médicament sans nom",
-    dosage: Array.isArray(med.dosage) ? med.dosage.join(" | ") : med.dosage,
-    quantity: med.quantity,
-    instructions: med.instructions || med.Instructions, // Handle capitalized version
-    notes: med.note,
-  };
+export function normalizeRx(raw) {
+  if (raw == null) return [];
+
+  if (Array.isArray(raw)) {
+    // Already canonical: an array of sections.
+    if (raw.every(isSection)) {
+      return raw.map((section) => ({
+        title: section.title ?? null,
+        items: section.items.map(normalizeItem),
+      }));
+    }
+    return [{ title: null, items: raw.map(normalizeItem) }];
+  }
+
+  if (typeof raw === "object") {
+    return Object.entries(raw).map(([title, value]) => ({
+      title,
+      items: (Array.isArray(value) ? value : [value]).map(normalizeItem),
+    }));
+  }
+
+  return [{ title: null, items: [normalizeItem(raw)] }];
 }

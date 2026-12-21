@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import styles from "./PrintForm.module.css";
 import clsx from "clsx";
-import { getMedData, normalizeRxSections } from "@/app/libs/rx";
+import { normalizeRx } from "@/app/libs/rx";
 
 export default function PrintForm({ Rx }) {
     const currentDate = new Date().toLocaleDateString("fr-FR", {
@@ -33,20 +33,17 @@ export default function PrintForm({ Rx }) {
           <p className={clsx(styles.age, "font-bold text-black capitalize")}>{age}</p>
           <p className={clsx(styles.sex, "font-bold text-black capitalize")}>{sex}</p>
           <div className={styles.rx}>
-            {normalizeRxSections(Rx).map((section, sectionIdx) => (
+            {normalizeRx(Rx).map((section, sectionIdx) => (
               <div key={sectionIdx} className="text-black">
                 {section.title && <p className="font-bold uppercase">{section.title}</p>}
                 <ol className="list-decimal space-y-1 pl-5">
-                  {section.items.map((rawMed, medIdx) => {
-                    const med = getMedData(rawMed);
-                    return (
-                      <li key={medIdx}>
-                        <span className="font-semibold">{med.name}</span>
-                        {med.quantity && <span> — {med.quantity}</span>}
-                        {med.dosage && <div className="text-sm">{med.dosage}</div>}
-                      </li>
-                    );
-                  })}
+                  {section.items.map((med, medIdx) => (
+                    <li key={medIdx}>
+                      <span className="font-semibold">{med.name}</span>
+                      {med.quantity && <span> — {med.quantity}</span>}
+                      {med.dosage && <div className="text-sm">{med.dosage}</div>}
+                    </li>
+                  ))}
                 </ol>
               </div>
             ))}

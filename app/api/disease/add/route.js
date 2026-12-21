@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { validateData, createDiseaseSchema } from "@/app/libs/validation/schemas";
 import { sanitizeDiseaseData } from "@/app/libs/validation/sanitize";
 import { requireAdmin } from "@/app/libs/auth";
-import { getMedData, normalizeRxSections } from "@/app/libs/rx";
+import { normalizeRx } from "@/app/libs/rx";
 import { connectToMongoDB } from "@/app/libs/mongodb";
 import Disease from "@/models/diseaseModel";
 
@@ -18,8 +18,12 @@ export async function POST(request) {
     // Sanitize input data
     const sanitizedData = sanitizeDiseaseData(rawData);
 
+    // Canonical Rx shape before validation, so clients still sending `mdc` or category
+    // objects keep working.
+    const normalizedData = { ...sanitizedData, Rx: normalizeRx(sanitizedData.Rx) };
+
     // Validate against schema
-    const validation = validateData(createDiseaseSchema, sanitizedData);
+    const validation = validateData(createDiseaseSchema, normalizedData);
 
     if (!validation.success) {
       return NextResponse.json(
@@ -61,17 +65,16 @@ export async function POST(request) {
 
     // Send email notification (optional - don't fail if email fails)
     try {
-      const rxText = normalizeRxSections(validatedData.Rx)
+      const rxText = normalizeRx(validatedData.Rx)
         .flatMap((section) =>
           section.items.map((item, index) => {
-            const med = getMedData(item);
-            const instructions = Array.isArray(med.instructions)
-              ? med.instructions.join(" | ")
-              : med.instructions;
+            const instructions = Array.isArray(item.instructions)
+              ? item.instructions.join(" | ")
+              : item.instructions;
             return [
-              `${section.title ? `[${section.title}] ` : ""}${index + 1}. ${med.name}`,
-              med.dosage && `   - Dosage: ${med.dosage}`,
-              med.quantity && `   - Quantité: ${med.quantity}`,
+              `${section.title ? `[${section.title}] ` : ""}${index + 1}. ${item.name}`,
+              item.dosage && `   - Dosage: ${item.dosage}`,
+              item.quantity && `   - Quantité: ${item.quantity}`,
               `   - Instructions: ${instructions || "N/A"}`,
             ]
               .filter(Boolean)
