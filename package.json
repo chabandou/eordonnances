@@ -11,7 +11,8 @@
     "playwright:install": "npx playwright install",
     "create-indexes": "node scripts/createIndexes.mjs",
     "check-indexes": "node scripts/checkIndexes.mjs",
-    "deploy": "node scripts/deploy.bat"
+    "deploy": "bash scripts/deploy.sh",
+    "deploy:win": "scripts\\deploy.bat"
   },
   "dependencies": {
     "@heroicons/react": "^2.0.18",
