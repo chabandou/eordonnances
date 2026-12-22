@@ -85,36 +85,6 @@ export const createDiseaseSchema = diseaseSchema.extend({
   }),
 });
 
-// Schema for updating a disease (all fields optional)
-export const updateDiseaseSchema = z.object({
-  disease: z.object({
-    name: z
-      .string()
-      .min(2, 'Le nom de la maladie doit contenir au moins 2 caractères')
-      .max(200, 'Le nom de la maladie ne peut pas dépasser 200 caractères')
-      .trim()
-      .optional(),
-    
-    specialty: z
-      .union([
-        z.enum(VALID_SPECIALTIES),
-        z.array(z.enum(VALID_SPECIALTIES)).min(1),
-      ])
-      .optional(),
-    
-    definition: z
-      .string()
-      .min(10, 'La définition doit contenir au moins 10 caractères')
-      .max(5000, 'La définition ne peut pas dépasser 5000 caractères')
-      .trim()
-      .optional(),
-  }).optional(),
-  
-  Rx: rxSchema.optional(),
-  Dx: z.array(z.string()).optional(),
-  DDx: z.string().optional().or(z.null()),
-});
-
 // Search query schema
 export const searchQuerySchema = z.object({
   q: z
@@ -153,30 +123,6 @@ export const deleteDiseaseSchema = z.object({
   id: objectIdSchema,
 });
 
-// Medication schema (for future use)
-export const medicationSchema = z.object({
-  name: z
-    .string()
-    .min(2, 'Le nom du médicament doit contenir au moins 2 caractères')
-    .max(200, 'Le nom du médicament ne peut pas dépasser 200 caractères')
-    .trim(),
-  
-  dosage: z
-    .string()
-    .max(100, 'Le dosage ne peut pas dépasser 100 caractères')
-    .optional(),
-  
-  frequency: z
-    .string()
-    .max(100, 'La fréquence ne peut pas dépasser 100 caractères')
-    .optional(),
-  
-  duration: z
-    .string()
-    .max(100, 'La durée ne peut pas dépasser 100 caractères')
-    .optional(),
-});
-
 /**
  * Validate data against a schema
  * @param {z.ZodSchema} schema - Zod schema to validate against
@@ -186,36 +132,6 @@ export const medicationSchema = z.object({
 export function validateData(schema, data) {
   try {
     const validatedData = schema.parse(data);
-    return {
-      success: true,
-      data: validatedData,
-    };
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return {
-        success: false,
-        errors: error.errors.map((err) => ({
-          field: err.path.join('.'),
-          message: err.message,
-        })),
-      };
-    }
-    return {
-      success: false,
-      errors: [{ field: 'unknown', message: 'Erreur de validation' }],
-    };
-  }
-}
-
-/**
- * Validate data asynchronously
- * @param {z.ZodSchema} schema - Zod schema to validate against
- * @param {any} data - Data to validate
- * @returns {Promise<Object>} { success: boolean, data?: any, errors?: any }
- */
-export async function validateDataAsync(schema, data) {
-  try {
-    const validatedData = await schema.parseAsync(data);
     return {
       success: true,
       data: validatedData,
