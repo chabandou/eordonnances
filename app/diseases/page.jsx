@@ -10,9 +10,6 @@ import { SITE_URL, sharedOpenGraph } from "@/app/libs/seo";
 
 import { searchQuerySchema, validateData } from "@/app/libs/validation/schemas";
 
-// Cache specialty list for 1 hour
-export const revalidate = 3600;
-
 // Generate dynamic metadata based on search params
 export async function generateMetadata({ searchParams }) {
   const resolvedParams = await searchParams;
