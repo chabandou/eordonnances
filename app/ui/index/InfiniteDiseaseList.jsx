@@ -6,6 +6,10 @@ import DiseaseCard from "./DiseaseCard";
 import styles from "./CardsWithSpecialty.module.css";
 import clsx from "clsx";
 
+// One viewport for SSR/first paint; keep below the 20-item page size or Virtuoso fires
+// endReached on mount and auto-loads every page during the entrance transition.
+const INITIAL_ITEM_COUNT = 8;
+
 export default function InfiniteDiseaseList({ initialDiseases, q, specialty, initialCount }) {
   const [diseases, setDiseases] = useState(initialDiseases);
   const [currentPage, setCurrentPage] = useState(1);
@@ -112,7 +116,7 @@ export default function InfiniteDiseaseList({ initialDiseases, q, specialty, ini
         <VirtuosoGrid
           style={{ height: gridHeight ?? "100%" }}
           data={diseases}
-          initialItemCount={diseases.length}
+          initialItemCount={Math.min(initialDiseases.length, INITIAL_ITEM_COUNT)}
           endReached={loadMore}
           // Preserve the original grid layouts
           listClassName={clsx(
