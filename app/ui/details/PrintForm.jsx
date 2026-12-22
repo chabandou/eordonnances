@@ -52,7 +52,7 @@ export default function PrintForm({ Rx }) {
         <div>
           <form
             className="flex flex-col gap-4"
-            onSubmit={handleSubmit((data) => console.log(data))}
+            onSubmit={handleSubmit(() => window.print())}
           >
             <input
               type="text"
@@ -78,7 +78,7 @@ export default function PrintForm({ Rx }) {
               {...register("sex", { required: "Ce champ est requis" })}
             />
             <p className=" text-red-500 text-sm">{errors.sex?.message}</p>
-            <button>Imprimer</button>
+            <button type="submit">Imprimer</button>
           </form>
         </div>
       </section>

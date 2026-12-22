@@ -2,6 +2,7 @@
 
 import Rx from "@/app/ui/icons/Rx";
 import { normalizeRx } from "@/app/libs/rx";
+import { RX_DOCTOR_NAME, RX_DOCTOR_NUMBER } from "@/app/libs/brand";
 import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import { Suspense, use, useEffect, useRef } from "react";
 
@@ -49,10 +50,12 @@ export default function PrescriptionCard({ id, Rx: medications, diseasePromise, 
                         </h2>
                     </div>
                 </div>
-                <div className="text-right hidden sm:block">
-                    <p className="font-bold text-gray-800">Dr. Amari H.</p>
-                    <p className="text-xs text-gray-400">N° 849302-AZ</p>
-                </div>
+                {RX_DOCTOR_NAME && RX_DOCTOR_NUMBER && (
+                    <div className="text-right hidden sm:block">
+                        <p className="font-bold text-gray-800">{RX_DOCTOR_NAME}</p>
+                        <p className="text-xs text-gray-400">N° {RX_DOCTOR_NUMBER}</p>
+                    </div>
+                )}
             </div>
 
             {/* Medication List Section - Scrollable */}

@@ -17,3 +17,46 @@
 .age  { position: absolute; top: 37%; left: 50%; }
 .sex  { position: absolute; top: 37%; left: 75%; }
 .rx  { position: absolute; top: 44%; left: 12%; right: 12%; bottom: 12%; overflow: hidden; }
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  .printSection {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+
+  /* Hide the patient fields; only the prescription is printed. */
+  .printSection > div:last-child {
+    display: none;
+  }
+
+  .prescription {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Keep globals.css's legacy print rule from stripping the frame in this page. */
+  :global(#prescription) {
+    background: url("/Frame 1.svg") no-repeat;
+    background-size: cover;
+    font-size: 1rem;
+  }
+
+  :global(nav) {
+    display: none !important;
+  }
+
+  :global(main) {
+    padding: 0 !important;
+  }
+}

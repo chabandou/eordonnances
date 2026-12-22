@@ -59,12 +59,7 @@ export default function DiseaseDetailView({
           {definition}
 
           {/* Recommended Diagnostics */}
-          <div className="mt-auto pb-4 pt-8">
-            <h3 className="mb-2 w-fit text-sm font-bold uppercase tracking-widest text-white">
-              EXAMENS RECOMMANDÉS
-            </h3>
-            {diagnostics}
-          </div>
+          {diagnostics}
         </div>
 
         {/* RIGHT PANEL - Prescription Card */}

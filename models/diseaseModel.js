@@ -37,16 +37,8 @@ const diseaseSchema = new Schema({
     },
   },
   Rx: [rxSectionSchema],
-  Dx: [
-    {
-      type: Schema.Types.ObjectId,
-      ref: "Dx",
-    },
-  ],
-  DDx: {
-    type: Schema.Types.ObjectId,
-    ref: "DDx",
-  },
+  Dx: { type: [String], default: [] },
+  DDx: { type: String },
 });
 
 const Disease = mongoose.models.Disease || mongoose.model("Disease", diseaseSchema) ;
