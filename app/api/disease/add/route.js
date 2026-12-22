@@ -1,5 +1,6 @@
 import { sendEmail } from "../../../libs/mail";
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { validateData, createDiseaseSchema } from "@/app/libs/validation/schemas";
 import { sanitizeDiseaseData } from "@/app/libs/validation/sanitize";
 import { requireAdmin } from "@/app/libs/auth";
@@ -60,6 +61,7 @@ export async function POST(request) {
     // Create new disease
     const newDisease = new Disease(validatedData);
     await newDisease.save();
+    revalidateTag("diseases", { expire: 0 });
 
     // Send email notification (optional - don't fail if email fails)
     try {

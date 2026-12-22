@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { connectToMongoDB } from "@/app/libs/mongodb";
 import { FR_COLLATION } from "@/app/libs/collation";
 import { accentInsensitivePattern } from "@/app/libs/regex";
@@ -17,11 +18,10 @@ export function isValidDiseaseId(id) {
 export { getSpecialtyName };
 
 const LIST_PROJECTION = { Rx: 0, DDx: 0, Dx: 0 };
+const DISEASE_CACHE_OPTIONS = { tags: ["diseases"], revalidate: 3600 };
 
 // One page of the disease list plus the total matching the same filters.
-export async function listDiseases({ q = "", specialty = "", page = 1, pageSize = DISEASES_PAGE_SIZE } = {}) {
-  const canonicalSpecialtyFilter = canonicalSpecialty(specialty);
-  const safePage = Number.isInteger(page) && page > 0 ? page : 1;
+async function loadDiseases(q, canonicalSpecialtyFilter, safePage, pageSize) {
   const offset = (safePage - 1) * pageSize;
 
   const matchQuery = {};
@@ -52,16 +52,30 @@ export async function listDiseases({ q = "", specialty = "", page = 1, pageSize 
   return { diseases, total, hasMore: offset + diseases.length < total };
 }
 
+const cachedListDiseases = unstable_cache(loadDiseases, ["listDiseases"], DISEASE_CACHE_OPTIONS);
+
+export async function listDiseases({ q = "", specialty = "", page = 1, pageSize = DISEASES_PAGE_SIZE } = {}) {
+  const canonicalSpecialtyFilter = canonicalSpecialty(specialty);
+  const safePage = Number.isInteger(page) && page > 0 ? page : 1;
+  return cachedListDiseases(q, canonicalSpecialtyFilter, safePage, pageSize);
+}
+
+async function loadSpecialties() {
+  await connectToMongoDB("getSpecialties");
+  const rawSpecialties = await Disease.distinct("disease.specialty");
+  const present = new Set();
+  for (const value of rawSpecialties) {
+    const canonical = canonicalSpecialty(value);
+    if (canonical) present.add(canonical);
+  }
+  return SPECIALTY_NAMES.filter((name) => present.has(name));
+}
+
+const cachedGetSpecialties = unstable_cache(loadSpecialties, ["getSpecialties"], DISEASE_CACHE_OPTIONS);
+
 export async function getSpecialties() {
   try {
-    await connectToMongoDB("getSpecialties");
-    const rawSpecialties = await Disease.distinct("disease.specialty");
-    const present = new Set();
-    for (const value of rawSpecialties) {
-      const canonical = canonicalSpecialty(value);
-      if (canonical) present.add(canonical);
-    }
-    return SPECIALTY_NAMES.filter((name) => present.has(name));
+    return await cachedGetSpecialties();
   } catch (error) {
     console.error("Error fetching specialties:", error);
     return [];
@@ -69,10 +83,7 @@ export async function getSpecialties() {
 }
 
 // Full disease record as a plain object, or null if it doesn't exist.
-// cache() dedupes the metadata + page calls within one request.
-export const getDisease = cache(async (id) => {
-  if (!isValidDiseaseId(id)) return null;
-
+async function loadDisease(id) {
   try {
     await connectToMongoDB("get1Disease");
     const foundDisease = await Disease.findById(id).lean();
@@ -83,6 +94,14 @@ export const getDisease = cache(async (id) => {
     if (error.name === "CastError") return null;
     throw new Error(`Impossible de charger la maladie: ${error.message}`);
   }
+}
+
+const cachedGetDisease = unstable_cache(loadDisease, ["getDisease"], DISEASE_CACHE_OPTIONS);
+
+// cache() dedupes the metadata + page calls within one request.
+export const getDisease = cache(async (id) => {
+  if (!isValidDiseaseId(id)) return null;
+  return cachedGetDisease(id);
 });
 
 // Prescription only, as a plain array, or null if the disease doesn't exist.

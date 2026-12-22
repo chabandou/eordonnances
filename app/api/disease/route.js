@@ -3,6 +3,7 @@ import { connectToMongoDB } from "@/app/libs/mongodb";
 import { listDiseases, DISEASES_PAGE_SIZE } from "@/app/libs/diseases";
 import { requireAdmin } from "@/app/libs/auth";
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { validateData, searchQuerySchema, deleteDiseaseSchema } from "@/app/libs/validation/schemas";
 import { isValidObjectId } from "@/app/libs/errors/errorHandler";
 
@@ -107,6 +108,7 @@ export async function DELETE(request) {
 
     // Delete disease
     await Disease.findByIdAndDelete(id);
+    revalidateTag("diseases", { expire: 0 });
 
     return NextResponse.json(
       {
