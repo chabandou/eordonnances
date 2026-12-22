@@ -11,7 +11,6 @@ if (!cached) {
 export async function connectToMongoDB(name) {
   // Return existing connection if available
   if (cached.conn) {
-    console.log(`Using cached MongoDB connection for ${name}`);
     return cached.conn;
   }
 
