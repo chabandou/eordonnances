@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useCallback, useLayoutEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { VirtuosoGrid } from "react-virtuoso";
 import DiseaseCard from "./DiseaseCard";
-import { getDiseasesWithCountAction } from "@/app/actions/diseaseActions";
 import styles from "./CardsWithSpecialty.module.css";
 import clsx from "clsx";
 
@@ -12,7 +11,9 @@ export default function InfiniteDiseaseList({ initialDiseases, q, specialty, ini
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(initialDiseases.length < initialCount);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(false);
   const wrapperRef = useRef(null);
+  const abortRef = useRef(null);
   const [gridHeight, setGridHeight] = useState(null);
 
   // Size the scroller to a whole number of rows so the last visible card is never cut off.
@@ -48,22 +49,57 @@ export default function InfiniteDiseaseList({ initialDiseases, q, specialty, ini
     };
   }, [diseases.length]);
 
-  const loadMore = useCallback(async () => {
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const loadNextPage = useCallback(async (force = false) => {
     if (isLoading || !hasMore) return;
     setIsLoading(true);
+    if (force) setError(false);
 
     const nextPage = currentPage + 1;
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
-      const result = await getDiseasesWithCountAction(q, nextPage, specialty);
-      setDiseases((prev) => [...prev, ...result.diseases]);
-      setCurrentPage(nextPage);
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (specialty) params.set("specialty", specialty);
+      params.set("page", String(nextPage));
+
+      const response = await fetch(`/api/disease?${params.toString()}`, {
+        signal: controller.signal,
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Erreur lors du chargement des maladies");
+      }
+
+      setDiseases((prev) => {
+        const seen = new Set(prev.map((d) => d._id));
+        const fresh = result.diseases.filter((d) => !seen.has(d._id));
+        return [...prev, ...fresh];
+      });
+      setCurrentPage(result.page ?? nextPage);
       setHasMore(result.hasMore);
-    } catch (error) {
-      console.error("Error loading more diseases:", error);
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      console.error("Error loading more diseases:", err);
+      setError(true);
     } finally {
-      setIsLoading(false);
+      if (abortRef.current === controller) abortRef.current = null;
+      if (!controller.signal.aborted) setIsLoading(false);
     }
   }, [currentPage, hasMore, isLoading, q, specialty]);
+
+  const loadMore = useCallback(() => {
+    if (error) return;
+    loadNextPage();
+  }, [error, loadNextPage]);
+
+  const retry = useCallback(() => {
+    if (isLoading) return;
+    loadNextPage(true);
+  }, [isLoading, loadNextPage]);
 
 
 
@@ -94,6 +130,20 @@ export default function InfiniteDiseaseList({ initialDiseases, q, specialty, ini
                   <div className="flex flex-col items-center space-y-2">
                     <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-teal-500"></div>
                     <p className="text-sm text-gray-500">Chargement de plus de maladies...</p>
+                  </div>
+                )}
+                {error && !isLoading && (
+                  <div className="flex flex-col items-center space-y-2">
+                    <p className="text-sm text-gray-500" role="alert">
+                      Impossible de charger plus de maladies.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={retry}
+                      className="px-4 py-1.5 text-sm font-medium rounded-md border border-teal-500 text-teal-600 hover:bg-teal-50 transition-colors"
+                    >
+                      Réessayer
+                    </button>
                   </div>
                 )}
               </div>
