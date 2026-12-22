@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
  * Reveals once, when the element first scrolls into view.
  * Replaces framer-motion's useInView, which was the last thing keeping the library around.
  */
-export default function useInViewOnce(margin = "-50px") {
+export default function useInViewOnce(margin = "0px") {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
 
