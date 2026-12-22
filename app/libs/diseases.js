@@ -85,6 +85,22 @@ export const getDisease = cache(async (id) => {
   }
 });
 
+// Prescription only, as a plain array, or null if the disease doesn't exist.
+export async function getDiseaseRx(id) {
+  if (!isValidDiseaseId(id)) return null;
+
+  try {
+    await connectToMongoDB("getDiseaseRx");
+    const found = await Disease.findById(id, "Rx").lean();
+    if (!found) return null;
+    return JSON.parse(JSON.stringify(found.Rx ?? []));
+  } catch (error) {
+    console.error(`Error fetching disease Rx ${id}:`, error);
+    if (error.name === "CastError") return null;
+    throw new Error(`Impossible de charger l'ordonnance: ${error.message}`);
+  }
+}
+
 export async function getDiseaseMetadata(id) {
   try {
     const found = await getDisease(id);
