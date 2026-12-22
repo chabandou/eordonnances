@@ -6,6 +6,6 @@ export const RX_ICON_PATH =
 
 export const BRAND_GRADIENT = "linear-gradient(135deg, #00c7a9 0%, #007A68 55%, #133c55 100%)";
 
-// Prescription header identity. The block is hidden unless both values are set.
-export const RX_DOCTOR_NAME = (process.env.NEXT_PUBLIC_RX_DOCTOR_NAME || "").trim();
-export const RX_DOCTOR_NUMBER = (process.env.NEXT_PUBLIC_RX_DOCTOR_NUMBER || "").trim();
+// Placeholder prescription header identity until auth supplies the signed-in doctor.
+export const RX_DOCTOR_NAME = (process.env.NEXT_PUBLIC_RX_DOCTOR_NAME || "Dr. Amari H.").trim();
+export const RX_DOCTOR_NUMBER = (process.env.NEXT_PUBLIC_RX_DOCTOR_NUMBER || "849302-AZ").trim();
