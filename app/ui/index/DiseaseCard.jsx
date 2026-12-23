@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ViewTransition, useMemo } from "react";
+import { ViewTransition } from "react";
 import clsx from "clsx";
 import styles from "./DiseaseCard.module.css";
 import SpecialtyIcon from "../SpecialtyIcon";
@@ -15,13 +15,6 @@ import {
   diseaseCardTransitionName,
   diseaseTitleTransitionName,
 } from "../details/DiseaseDetailView";
-
-// Stable pseudo-score in [74, 99] from the disease id (replaces Math.random during render)
-function getMatchScore(id) {
-  let hash = 0;
-  for (const char of String(id)) hash = (hash * 31 + char.charCodeAt(0)) | 0;
-  return 74 + (Math.abs(hash) % 26);
-}
 
 // Props: d = disease object, i = index for staggered animation
 export default function DiseaseCard({ d, i }) {
@@ -42,9 +35,6 @@ export default function DiseaseCard({ d, i }) {
   // (two mounted <ViewTransition>s can't share a name), and the card is hidden behind it.
   // Closing remounts the names here, so the browser morphs the detail back into this card.
   const isOpen = pathname === detailPath;
-
-  // Derived from the id so it's identical on server and client and across re-renders
-  const matchScore = useMemo(() => getMatchScore(d._id), [d._id]);
 
   const title = <h2 className={styles.title}>{d.disease.name}</h2>;
 
@@ -107,17 +97,7 @@ export default function DiseaseCard({ d, i }) {
           "--vt-name": `${diseaseCardTransitionName(d._id)}-tail`,
           "--vt-class": `diseases-card-tail diseases-card-tail-in-${stagger}`,
         }}
-      >
-        <span
-          className="vt-diseases-card-pct"
-          style={{
-            "--vt-name": `${diseaseCardTransitionName(d._id)}-pct`,
-            "--vt-class": `diseases-card-pct-in-${stagger}`,
-          }}
-        >
-          {matchScore}%
-        </span>
-      </div>
+      />
       <LinkPendingBar />
     </Link>
   );

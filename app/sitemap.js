@@ -1,15 +1,12 @@
-import { connectToMongoDB } from "@/app/libs/mongodb";
-import Disease from "@/models/diseaseModel";
+import { getSitemapData } from "@/app/libs/diseases";
+
+export const revalidate = 3600;
 
 export default async function sitemap() {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://eordonnances.com';
 
   try {
-    // Connect to database
-    await connectToMongoDB("generateSitemap");
-
-    // Get all disease IDs and update dates
-    const diseases = await Disease.find({}, { _id: 1, updatedAt: 1 }).lean();
+    const { diseases, specialties } = await getSitemapData();
 
     // Static pages
     const staticPages = [
@@ -25,24 +22,17 @@ export default async function sitemap() {
         changeFrequency: 'daily',
         priority: 0.9,
       },
-      {
-        url: `${baseUrl}/diseases/add`,
-        lastModified: new Date(),
-        changeFrequency: 'monthly',
-        priority: 0.5,
-      },
     ];
 
     // Dynamic disease pages
     const diseasePages = diseases.map((disease) => ({
       url: `${baseUrl}/diseases/${disease._id}`,
-      lastModified: disease.updatedAt || new Date(),
+      ...(disease.updatedAt && { lastModified: disease.updatedAt }),
       changeFrequency: 'weekly',
       priority: 0.8,
     }));
 
     // Specialty pages
-    const specialties = await Disease.distinct("disease.specialty");
     const specialtyPages = specialties
       .filter(Boolean)
       .map((specialty) => ({

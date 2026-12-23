@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 
-export default function DiseasesError({ error, reset }) {
+export default function DiseasesError({ error, retry }) {
   useEffect(() => {
     console.error('Diseases page error:', error);
   }, [error]);
@@ -51,7 +51,7 @@ export default function DiseasesError({ error, reset }) {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <button
-            onClick={reset}
+            onClick={() => retry()}
             className="px-6 py-3 bg-teal-600 text-white rounded-lg font-medium hover:bg-teal-700 transition-colors"
           >
             Réessayer

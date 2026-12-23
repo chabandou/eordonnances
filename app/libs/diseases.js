@@ -57,8 +57,22 @@ const cachedListDiseases = unstable_cache(loadDiseases, ["listDiseases"], DISEAS
 export async function listDiseases({ q = "", specialty = "", page = 1, pageSize = DISEASES_PAGE_SIZE } = {}) {
   const canonicalSpecialtyFilter = canonicalSpecialty(specialty);
   const safePage = Number.isInteger(page) && page > 0 ? page : 1;
-  return cachedListDiseases(q, canonicalSpecialtyFilter, safePage, pageSize);
+  // Free-text searches are not cached: every distinct string would leave its own entry.
+  const load = q ? loadDiseases : cachedListDiseases;
+  return load(q, canonicalSpecialtyFilter, safePage, pageSize);
 }
+
+async function loadSitemapData() {
+  await connectToMongoDB("generateSitemap");
+  const [diseases, specialties] = await Promise.all([
+    Disease.find({}, { _id: 1, updatedAt: 1 }).lean(),
+    Disease.distinct("disease.specialty"),
+  ]);
+  return JSON.parse(JSON.stringify({ diseases, specialties }));
+}
+
+// Tagged like the other reads, so adding or deleting a disease also refreshes the sitemap.
+export const getSitemapData = unstable_cache(loadSitemapData, ["sitemapData"], DISEASE_CACHE_OPTIONS);
 
 async function loadSpecialties() {
   await connectToMongoDB("getSpecialties");

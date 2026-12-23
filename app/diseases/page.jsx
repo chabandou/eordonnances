@@ -140,7 +140,7 @@ export default async function Page({ searchParams }) {
               <div className="w-[120%] -ml-[20%]">
                 <div className="w-full max-w-2xl mx-auto">
                   <Search
-                    placeholder="Rechercher des maladies ou des symptômes"
+                    placeholder="Rechercher des maladies"
                     specialties={specialtiesArray}
                   />
                 </div>

@@ -39,7 +39,7 @@ const diseaseSchema = new Schema({
   Rx: [rxSectionSchema],
   Dx: { type: [String], default: [] },
   DDx: { type: String },
-});
+}, { timestamps: true });
 
 const Disease = mongoose.models.Disease || mongoose.model("Disease", diseaseSchema) ;
 
