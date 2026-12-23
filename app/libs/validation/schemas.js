@@ -11,6 +11,13 @@ const VALID_SPECIALTIES = SPECIALTY_NAMES;
 
 const rxText = (max) => z.string().trim().max(max);
 
+// Trim before the length checks, so padding can't satisfy a minimum.
+const definitionText = z
+  .string()
+  .trim()
+  .min(10, 'La définition doit contenir au moins 10 caractères')
+  .max(5000, 'La définition ne peut pas dépasser 5000 caractères');
+
 // One prescribed item, canonical shape. `alternative` is recursive; Mixed in Mongoose,
 // validated here.
 export const rxItemSchema = z.lazy(() =>
@@ -44,12 +51,9 @@ export const diseaseSchema = z.object({
   disease: z.object({
     name: z
       .string()
-      .min(2, 'Le nom de la maladie doit contenir au moins 2 caractères')
-      .max(200, 'Le nom de la maladie ne peut pas dépasser 200 caractères')
       .trim()
-      .refine((name) => name.length > 0, {
-        message: 'Le nom de la maladie ne peut pas être vide',
-      }),
+      .min(2, 'Le nom de la maladie doit contenir au moins 2 caractères')
+      .max(200, 'Le nom de la maladie ne peut pas dépasser 200 caractères'),
     
     specialty: z
       .union([
@@ -60,28 +64,22 @@ export const diseaseSchema = z.object({
         message: 'La spécialité est requise',
       }),
     
-    definition: z
-      .string()
-      .min(10, 'La définition doit contenir au moins 10 caractères')
-      .max(5000, 'La définition ne peut pas dépasser 5000 caractères')
-      .trim()
-      .optional()
-      .or(z.literal('')),
+    definition: definitionText.optional().or(z.literal('')),
   }),
   
   Rx: rxSchema.optional(),
-  Dx: z.array(z.string()).optional().default([]),
-  DDx: z.string().optional().or(z.null()),
+  Dx: z
+    .array(z.string().trim().max(500))
+    .transform((lines) => lines.filter(Boolean))
+    .optional()
+    .default([]),
+  DDx: z.string().trim().max(500).optional().or(z.null()),
 });
 
 // Schema for creating a new disease (all fields required)
 export const createDiseaseSchema = diseaseSchema.extend({
   disease: diseaseSchema.shape.disease.extend({
-    definition: z
-      .string()
-      .min(10, 'La définition doit contenir au moins 10 caractères')
-      .max(5000, 'La définition ne peut pas dépasser 5000 caractères')
-      .trim(),
+    definition: definitionText,
   }),
 });
 

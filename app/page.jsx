@@ -1,5 +1,6 @@
 import SpecialtyCards from "./ui/SpecialtyCards";
 import HomeBackground from "./ui/HomeBackground";
+import { serializeJsonLd } from "./libs/jsonLd";
 import { DEFAULT_TITLE, SITE_NAME, SITE_URL, sharedOpenGraph } from "./libs/seo";
 
 export const dynamic = 'force-static';
@@ -52,7 +53,7 @@ export default function Home() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <HomeBackground />
       {/* No background colour: the app shell paints it, and an opaque layer here would hide

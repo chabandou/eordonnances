@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getDisease, getDiseaseMetadata, getSpecialtyName } from "@/app/libs/diseases";
+import { serializeJsonLd } from "@/app/libs/jsonLd";
 import LinkPendingBar from "@/app/ui/LinkPendingBar";
 import PageTransition from "@/app/ui/PageTransition";
 import DiagnosticsGrid from "@/app/ui/details/DiagnosticsGrid";
@@ -66,7 +67,7 @@ export default async function DiseasePage({ params }) {
       <div>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
         <DiseaseDetailView
           id={id}

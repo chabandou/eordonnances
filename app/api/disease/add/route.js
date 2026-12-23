@@ -2,7 +2,6 @@ import { sendEmail } from "../../../libs/mail";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { validateData, createDiseaseSchema } from "@/app/libs/validation/schemas";
-import { sanitizeDiseaseData } from "@/app/libs/validation/sanitize";
 import { requireAdmin } from "@/app/libs/auth";
 import { FR_COLLATION } from "@/app/libs/collation";
 import { itemDetails, listAlternatives, normalizeRx } from "@/app/libs/rx";
@@ -14,15 +13,13 @@ export async function POST(request) {
   if (denied) return denied;
 
   try {
-    // Parse request body
+    // Text is stored as written: React escapes it on output, and rewriting it here
+    // destroys clinical notation such as "TA <90".
     const rawData = await request.json();
-
-    // Sanitize input data
-    const sanitizedData = sanitizeDiseaseData(rawData);
 
     // Canonical Rx shape before validation, so clients still sending `mdc` or category
     // objects keep working.
-    const normalizedData = { ...sanitizedData, Rx: normalizeRx(sanitizedData.Rx) };
+    const normalizedData = { ...rawData, Rx: normalizeRx(rawData?.Rx) };
 
     // Validate against schema
     const validation = validateData(createDiseaseSchema, normalizedData);

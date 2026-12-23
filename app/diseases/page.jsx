@@ -3,6 +3,7 @@ import InfiniteDiseaseList from "@/app/ui/index/InfiniteDiseaseList";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Search from "../ui/search";
+import { serializeJsonLd } from "@/app/libs/jsonLd";
 
 import AnimatedBackground from "@/app/ui/diseases/AnimatedBackground";
 import { SITE_URL, sharedOpenGraph } from "@/app/libs/seo";
@@ -111,7 +112,7 @@ export default async function Page({ searchParams }) {
       <div className="flex flex-col lg:flex-row h-auto min-h-screen lg:h-screen w-full overflow-y-auto lg:overflow-hidden relative">
           <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
 
         <div className="w-full lg:w-[52%] min-w-0 lg:min-w-[450px] p-8 lg:px-12 lg:py-20 flex flex-col justify-between relative overflow-hidden z-[2] text-[#0d2a27] min-h-[250px] lg:min-h-0">

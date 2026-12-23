@@ -5,7 +5,6 @@ import clsx from "clsx";
 import { useForm, useFieldArray } from "react-hook-form";
 import { TrashIcon, PlusCircleIcon, ChevronDoubleRightIcon, ExclamationCircleIcon, DocumentPlusIcon } from "@heroicons/react/24/outline";
 import { TrashIcon as TrashIconSolid } from "@heroicons/react/24/solid";
-import { sanitizeDiseaseData } from "@/app/libs/validation/sanitize";
 import { VALID_SPECIALTIES } from "@/app/libs/validation/schemas";
 import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import DetailsBackground from "@/app/ui/details/DetailsBackground";
@@ -100,7 +99,7 @@ export default function DiseaseForm() {
     setSubmitError(null);
 
     try {
-      const sanitizedData = sanitizeDiseaseData({
+      const payload = {
         disease: {
           name: data.name,
           specialty: data.specialty,
@@ -112,12 +111,12 @@ export default function DiseaseForm() {
           quantity: rx.quantity?.trim(),
           instructions: rx.instructions?.trim(),
         })),
-      });
+      };
 
       const response = await fetch("/api/disease/add", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(sanitizedData),
+        body: JSON.stringify(payload),
       });
 
       const result = await response.json();
