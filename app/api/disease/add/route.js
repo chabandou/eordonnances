@@ -5,7 +5,7 @@ import { validateData, createDiseaseSchema } from "@/app/libs/validation/schemas
 import { sanitizeDiseaseData } from "@/app/libs/validation/sanitize";
 import { requireAdmin } from "@/app/libs/auth";
 import { FR_COLLATION } from "@/app/libs/collation";
-import { normalizeRx } from "@/app/libs/rx";
+import { itemDetails, listAlternatives, normalizeRx } from "@/app/libs/rx";
 import { connectToMongoDB } from "@/app/libs/mongodb";
 import Disease from "@/models/diseaseModel";
 
@@ -76,6 +76,12 @@ export async function POST(request) {
               item.dosage && `   - Dosage: ${item.dosage}`,
               item.quantity && `   - Quantité: ${item.quantity}`,
               `   - Instructions: ${instructions || "N/A"}`,
+              item.note && `   - Note: ${item.note}`,
+              ...listAlternatives(item).map((alt) =>
+                [`   - Alternative: ${alt.name}`, alt.dosage, alt.quantity, ...itemDetails(alt)]
+                  .filter(Boolean)
+                  .join(" | "),
+              ),
             ]
               .filter(Boolean)
               .join("\n");

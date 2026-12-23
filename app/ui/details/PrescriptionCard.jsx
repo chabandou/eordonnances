@@ -1,7 +1,7 @@
 "use client";
 
 import Rx from "@/app/ui/icons/Rx";
-import { normalizeRx } from "@/app/libs/rx";
+import { listAlternatives, normalizeRx } from "@/app/libs/rx";
 import { RX_DOCTOR_NAME, RX_DOCTOR_NUMBER } from "@/app/libs/brand";
 import { getSpecialtyColorsWithShading } from "@/app/libs/specialties";
 import { Suspense, use, useEffect, useRef } from "react";
@@ -193,9 +193,11 @@ function MedicationList({ medications, containerRef }) {
                         </div>
 
                         {/* Dosage Badge */}
-                        <div className="inline-block bg-gray-100 rounded px-3 py-1 text-sm font-medium text-gray-600 mb-2">
-                            {med.dosage || "Dosage standard"}
-                        </div>
+                        {med.dosage && (
+                            <div className="inline-block bg-gray-100 rounded px-3 py-1 text-sm font-medium text-gray-600 mb-2">
+                                {med.dosage}
+                            </div>
+                        )}
 
                         {/* Instructions */}
                         <div className="text-gray-500 text-sm leading-relaxed">
@@ -208,6 +210,21 @@ function MedicationList({ medications, containerRef }) {
                                 Note : {med.note}
                             </p>
                         )}
+
+                        {listAlternatives(med).map((alt, altIdx) => (
+                            <div key={altIdx} className="mt-3 rounded-lg border border-dashed border-gray-300 px-3 py-2">
+                                <p className="text-sm font-bold text-gray-700">
+                                    <span className="mr-2 text-xs uppercase tracking-wider text-gray-400">Ou</span>
+                                    {alt.name}
+                                    {alt.quantity && <span className="font-medium text-gray-500"> · Qté : {alt.quantity}</span>}
+                                </p>
+                                {alt.dosage && <p className="text-sm text-gray-600">{alt.dosage}</p>}
+                                {alt.instructions?.length > 0 && (
+                                    <div className="text-sm text-gray-500">{renderInstructions(alt.instructions)}</div>
+                                )}
+                                {alt.note && <p className="text-xs italic text-gray-400">Note : {alt.note}</p>}
+                            </div>
+                        ))}
                     </div>
                 );
             })}

@@ -82,3 +82,34 @@ export function normalizeRx(raw) {
 
   return [{ title: null, items: [normalizeItem(raw)] }];
 }
+
+// Every alternative of an item as a flat list, including alternatives of alternatives.
+export function listAlternatives(item) {
+  return (item?.alternative ?? []).flatMap((alt) => [alt, ...listAlternatives(alt)]);
+}
+
+// Instructions and note of an item as non-empty lines.
+export function itemDetails(item) {
+  return [...(item?.instructions ?? []), item?.note].filter((line) => String(line ?? "").trim());
+}
+
+export const printKey = (sectionIdx, itemIdx) => `${sectionIdx}-${itemIdx}`;
+
+// What goes on paper. `choices[key]` is { pick, details }: pick 0 is the prescribed item,
+// n is its nth alternative, -1 leaves the line out. Instructions and notes are printed only
+// when `details` is ticked, because some of them are meant for the prescriber, not the patient.
+export function buildPrintSections(sections, choices = {}) {
+  return sections
+    .map((section, sectionIdx) => ({
+      title: section.title,
+      items: section.items.flatMap((item, itemIdx) => {
+        const { pick = 0, details = false } = choices[printKey(sectionIdx, itemIdx)] ?? {};
+        if (pick < 0) return [];
+        const chosen = pick === 0 ? item : listAlternatives(item)[pick - 1];
+        if (!chosen) return [];
+        const { name, dosage, quantity } = chosen;
+        return [{ name, dosage, quantity, details: details ? itemDetails(chosen) : [] }];
+      }),
+    }))
+    .filter((section) => section.items.length > 0);
+}
