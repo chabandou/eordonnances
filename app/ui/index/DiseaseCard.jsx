@@ -6,6 +6,7 @@ import { ViewTransition } from "react";
 import clsx from "clsx";
 import styles from "./DiseaseCard.module.css";
 import SpecialtyIcon from "../SpecialtyIcon";
+import Rx from "../icons/Rx";
 import LinkPendingBar from "../LinkPendingBar";
 import { getSpecialtyColors } from "@/app/libs/specialties";
 import { getSpecialtyName } from "@/app/libs/specialtyName";
@@ -99,14 +100,16 @@ export default function DiseaseCard({ d, i }) {
         }}
       >
         <span
-          className="vt-diseases-card-pct"
+          className="vt-diseases-card-pct flex items-center gap-1"
           title="Nombre de médicaments"
           style={{
             "--vt-name": `${diseaseCardTransitionName(d._id)}-pct`,
             "--vt-class": `diseases-card-pct-in-${stagger}`,
           }}
         >
-          {d.medCount} méd.
+          {d.medCount}
+          <Rx aria-hidden="true" className="h-7 w-7" />
+          <span className="sr-only">médicaments</span>
         </span>
       </div>
       <LinkPendingBar />
