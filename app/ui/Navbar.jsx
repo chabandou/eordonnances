@@ -66,6 +66,8 @@ function NavLink({ href, title, icon }) {
   const pathname = usePathname();
   const router = useRouter();
   const isActive = pathname === href;
+  // The add page is behind Basic auth: prefetching it makes every visitor request a 401.
+  const canPrefetch = href !== "/diseases/add";
   // Hover is JS-owned because a view transition clears :hover, which would collapse the label
   // and resize the captured navbar mid-transition.
   const [isHovered, setIsHovered] = useState(false);
@@ -86,12 +88,13 @@ function NavLink({ href, title, icon }) {
     <Link
       ref={linkRef}
       href={href}
+      prefetch={canPrefetch ? undefined : false}
       className={clsx(
         styles.navLink,
         isActive && styles.active,
         isHovered && styles.hovered
       )}
-      onMouseEnter={() => router.prefetch(href)}
+      onMouseEnter={() => canPrefetch && router.prefetch(href)}
     >
       <div className={styles.iconWrapper}>
         {icon}
