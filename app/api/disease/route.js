@@ -1,7 +1,7 @@
 import Disease from "@/models/diseaseModel";
 import { connectToMongoDB } from "@/app/libs/mongodb";
 import { listDiseases, DISEASES_PAGE_SIZE } from "@/app/libs/diseases";
-import { requireAdmin } from "@/app/libs/auth";
+import { guardWrite } from "@/app/libs/auth";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { validateData, searchQuerySchema, deleteDiseaseSchema } from "@/app/libs/validation/schemas";
@@ -60,7 +60,7 @@ export async function GET(request) {
 }
 
 export async function DELETE(request) {
-  const denied = requireAdmin(request);
+  const denied = guardWrite(request);
   if (denied) return denied;
 
   try {

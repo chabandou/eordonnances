@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { isJsonRequest, isSameOrigin } from "@/app/libs/requestGuard";
 
 // Constant-time compare so the response time doesn't depend on how much of the secret matched.
 function safeEqual(a, b) {
@@ -22,7 +23,7 @@ export function isAdminRequest(request) {
 }
 
 // Returns a 401 response for unauthorized writes, or null when the caller is the admin.
-export function requireAdmin(request) {
+function requireAdmin(request) {
   if (isAdminRequest(request)) return null;
   return NextResponse.json(
     { success: false, message: "Authentification requise" },
@@ -31,4 +32,15 @@ export function requireAdmin(request) {
       headers: { "WWW-Authenticate": 'Basic realm="eOrdonnances", charset="UTF-8"' },
     }
   );
+}
+
+const refuse = (status, message) => NextResponse.json({ success: false, message }, { status });
+
+// Everything a write must pass. Returns the error response, or null to go ahead.
+export function guardWrite(request, { json = false } = {}) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+  if (!isSameOrigin(request.headers)) return refuse(403, "Requête d’une autre origine refusée");
+  if (json && !isJsonRequest(request.headers)) return refuse(415, "Content-Type application/json requis");
+  return null;
 }

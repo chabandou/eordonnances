@@ -2,14 +2,14 @@ import { sendEmail } from "../../../libs/mail";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { validateData, createDiseaseSchema } from "@/app/libs/validation/schemas";
-import { requireAdmin } from "@/app/libs/auth";
+import { guardWrite } from "@/app/libs/auth";
 import { FR_COLLATION } from "@/app/libs/collation";
 import { itemDetails, listAlternatives, normalizeRx } from "@/app/libs/rx";
 import { connectToMongoDB } from "@/app/libs/mongodb";
 import Disease from "@/models/diseaseModel";
 
 export async function POST(request) {
-  const denied = requireAdmin(request);
+  const denied = guardWrite(request, { json: true });
   if (denied) return denied;
 
   try {
