@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { buildPrintSections, listAlternatives } from "../../app/libs/rx.js";
+import { buildPrintSections, countMeds, listAlternatives } from "../../app/libs/rx.js";
 
 const sections = [
   {
@@ -15,6 +15,14 @@ const sections = [
   },
 ];
 const printed = (choice) => buildPrintSections(sections, choice && { "0-0": choice });
+
+describe("medication count", () => {
+  it("counts lines across sections and ignores alternatives", () => {
+    expect(countMeds(sections)).toBe(1);
+    expect(countMeds({ Adultes: [{ name: "A" }], Enfants: ["B", "C"] })).toBe(3);
+    expect(countMeds(undefined)).toBe(0);
+  });
+});
 
 describe("print choices", () => {
   it("prints the prescribed item without instructions by default", () => {

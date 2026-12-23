@@ -4,6 +4,7 @@ import { connectToMongoDB } from "@/app/libs/mongodb";
 import { FR_COLLATION } from "@/app/libs/collation";
 import { accentInsensitivePattern } from "@/app/libs/regex";
 import { sharedOpenGraph } from "@/app/libs/seo";
+import { countMeds } from "@/app/libs/rx";
 import { canonicalSpecialty, SPECIALTY_NAMES } from "@/app/libs/specialties";
 import { getSpecialtyName } from "@/app/libs/specialtyName";
 import Disease from "@/models/diseaseModel";
@@ -17,7 +18,7 @@ export function isValidDiseaseId(id) {
 
 export { getSpecialtyName };
 
-const LIST_PROJECTION = { Rx: 0, DDx: 0, Dx: 0 };
+const LIST_PROJECTION = { DDx: 0, Dx: 0 };
 const DISEASE_CACHE_OPTIONS = { tags: ["diseases"], revalidate: 3600 };
 
 // One page of the disease list plus the total matching the same filters.
@@ -47,7 +48,9 @@ async function loadDiseases(q, canonicalSpecialtyFilter, safePage, pageSize) {
   ]).collation(FR_COLLATION);
 
   const total = result[0]?.metadata[0]?.total || 0;
-  const diseases = JSON.parse(JSON.stringify(result[0]?.data || []));
+  // The cards only need how many medications there are, so Rx itself isn't sent to the browser.
+  const rows = (result[0]?.data || []).map(({ Rx, ...disease }) => ({ ...disease, medCount: countMeds(Rx) }));
+  const diseases = JSON.parse(JSON.stringify(rows));
 
   return { diseases, total, hasMore: offset + diseases.length < total };
 }

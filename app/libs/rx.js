@@ -83,6 +83,11 @@ export function normalizeRx(raw) {
   return [{ title: null, items: [normalizeItem(raw)] }];
 }
 
+// Prescribed lines across all sections. Alternatives are substitutes, so they don't add up.
+export function countMeds(rx) {
+  return normalizeRx(rx).reduce((total, section) => total + section.items.length, 0);
+}
+
 // Every alternative of an item as a flat list, including alternatives of alternatives.
 export function listAlternatives(item) {
   return (item?.alternative ?? []).flatMap((alt) => [alt, ...listAlternatives(alt)]);
