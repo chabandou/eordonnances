@@ -100,15 +100,16 @@ export default function DiseaseCard({ d, i }) {
         }}
       >
         <span
-          className="vt-diseases-card-pct flex items-center gap-1"
+          className="vt-diseases-card-pct flex items-baseline gap-1"
           title="Nombre de médicaments"
           style={{
             "--vt-name": `${diseaseCardTransitionName(d._id)}-pct`,
             "--vt-class": `diseases-card-pct-in-${stagger}`,
           }}
         >
+          {/* viewBox cropped to the glyph, so the bottle's base sits on the number's baseline */}
+          <Rx aria-hidden="true" viewBox="36 28 184 208" className="h-[23px] w-[20px]" />
           {d.medCount}
-          <Rx aria-hidden="true" className="h-7 w-7" />
           <span className="sr-only">médicaments</span>
         </span>
       </div>
