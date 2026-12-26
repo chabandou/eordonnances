@@ -77,7 +77,7 @@ export default function InfiniteDiseaseList({ initialDiseases, q, specialty, ini
       <div className="w-full flex-1 min-h-0 flex flex-col items-center">
 
 
-      <div className="w-[120%] -ml-[10%] flex flex-col min-h-0 h-[calc(100vh-128px)] lg:flex-1 lg:h-full">
+      <div className="relative z-[2] w-full lg:w-[120%] lg:-ml-[10%] flex flex-col min-h-0 flex-1 h-full">
         <VirtuosoGrid
           style={{ height: "100%" }}
           data={diseases}
@@ -85,7 +85,7 @@ export default function InfiniteDiseaseList({ initialDiseases, q, specialty, ini
           endReached={loadMore}
           // Preserve the original grid layouts
           listClassName={clsx(
-            "w-full grid place-items-center gap-2 px-6",
+            "w-full grid place-items-center gap-[10px] px-4 pt-[max(24px,env(safe-area-inset-top,0px))] lg:gap-2 lg:px-6 lg:pt-0",
             "grid-cols-1"
           )}
           itemClassName="w-full max-w-2xl flex justify-center !overflow-visible"
@@ -94,7 +94,7 @@ export default function InfiniteDiseaseList({ initialDiseases, q, specialty, ini
           )}
           components={{
             Footer: () => (
-              <div className="h-32 flex items-center justify-center w-full col-span-full">
+              <div className="h-[calc(300px+env(safe-area-inset-bottom,0px))] pt-6 items-start lg:h-32 lg:pt-0 lg:items-center flex justify-center w-full col-span-full">
                 {isLoading && (
                   <div className="flex flex-col items-center space-y-2">
                     <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-teal-500"></div>

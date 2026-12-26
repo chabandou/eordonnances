@@ -24,7 +24,11 @@ import LinkPendingBar from "./LinkPendingBar";
 const specialties = [
   { name: "Dermatologie", icon: <Skin className={styles.icon} /> },
   { name: "Cardiologie", icon: <Heart className={styles.icon} /> },
-  { name: "Gastro-entérologie", icon: <Stomach className={styles.icon} /> },
+  {
+    name: "Gastro-entérologie",
+    shortName: "Gastro",
+    icon: <Stomach className={styles.icon} />,
+  },
   { name: "Urologie", icon: <Bladder className={styles.icon} /> },
   { name: "Neurologie", icon: <Brain className={styles.icon} /> },
   { name: "Pneumologie", icon: <Lungs className={styles.icon} /> },
@@ -46,7 +50,7 @@ export default function SpecialtyCards() {
 
   return (
     <>
-      <h1 className="text-4xl font-bold text-center mt-10 lg:mt-0 lg:hidden uppercase">
+      <h1 className="mx-2 text-[40px] font-extrabold leading-none tracking-[-0.045em] text-left text-[#0a2e2a] dark:text-white lg:hidden uppercase">
         Spécialités
       </h1>
       <div className={styles.container}>
@@ -75,6 +79,7 @@ export default function SpecialtyCards() {
                 <Link
                   href={targetHref}
                   className={styles.link}
+                  aria-label={s.name}
                   style={{ "--specialty-bg": bg }}
                   onMouseEnter={() => router.prefetch(targetHref)}
                 >
@@ -105,7 +110,14 @@ export default function SpecialtyCards() {
                       isCenterFocus && styles.visible,
                     )}
                   >
-                    {s.name}
+                    {s.shortName ? (
+                      <>
+                        <span className="lg:hidden">{s.shortName}</span>
+                        <span className="hidden lg:inline">{s.name}</span>
+                      </>
+                    ) : (
+                      s.name
+                    )}
                   </span>
                   <LinkPendingBar />
                 </Link>

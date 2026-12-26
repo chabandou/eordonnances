@@ -109,13 +109,13 @@ export default async function Page({ searchParams }) {
       <AnimatedBackground specialty={specialty} />
       {/* No background color here: the app shell already paints it, and an opaque layer would
           cover the specialty shapes */}
-      <div className="flex flex-col lg:flex-row h-auto min-h-screen lg:h-screen w-full overflow-y-auto lg:overflow-hidden relative">
+      <div className="flex flex-col lg:flex-row h-[100dvh] lg:h-screen w-full overflow-hidden relative">
           <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
 
-        <div className="w-full lg:w-[52%] min-w-0 lg:min-w-[450px] p-8 lg:px-12 lg:py-20 flex flex-col justify-between relative overflow-hidden z-[2] text-[#0d2a27] min-h-[250px] lg:min-h-0">
+        <div className="max-lg:sr-only w-full lg:w-[52%] min-w-0 lg:min-w-[450px] p-8 lg:px-12 lg:py-20 flex flex-col justify-between relative overflow-hidden z-[2] text-[#0d2a27] min-h-[250px] lg:min-h-0">
           <div className="flex flex-col w-full">
             <h1 className="text-5xl lg:text-[clamp(2rem,5vw,3.5rem)] font-extrabold leading-[0.95] py-3 tracking-tight uppercase m-0 dark:text-white">
               {specialty ? (
@@ -130,17 +130,17 @@ export default async function Page({ searchParams }) {
           </div>
         </div>
 
-        <main className="flex flex-1 flex-col h-auto lg:h-full min-w-0 p-6 lg:pt-6 lg:pb-0 lg:px-0 overflow-visible relative z-[2] dark:bg-transparent">
+        <main className="flex flex-1 flex-col h-full min-w-0 p-0 lg:pt-6 lg:pb-0 lg:px-0 overflow-hidden lg:overflow-visible relative z-[2] dark:bg-transparent">
           <div className="w-full h-full flex flex-col">
-            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between mb-8 lg:mb-6 gap-6 lg:gap-12 w-full px-6">
+            <div className="lg:flex lg:flex-row items-stretch lg:items-center justify-between lg:mb-6 lg:gap-12 w-full lg:px-6">
               {/* 
-                Layout hack: Increase width to 120% and pull back with negative margin
+                Layout hack (desktop): Increase width to 120% and pull back with negative margin
                 This creates an offset look for the search bar relative to other content
               */}
-              <div className="w-[120%] -ml-[20%]">
+              <div className="w-full lg:w-[120%] lg:-ml-[20%]">
                 <div className="w-full max-w-2xl mx-auto">
                   <Search
-                    placeholder="Rechercher des maladies"
+                    placeholder="Maladies ou symptômes"
                     specialties={specialtiesArray}
                   />
                 </div>
@@ -148,9 +148,9 @@ export default async function Page({ searchParams }) {
             </div>
 
             <Suspense fallback={<DiseasesLoading />}>
-              <div className="flex flex-col flex-1 w-full min-h-0 px-6 h-auto lg:h-full overflow-visible">
+              <div className="flex flex-col flex-1 w-full min-h-0 px-0 lg:px-6 h-full overflow-visible">
                 {diseases.length === 0 ? (
-                  <div className="text-center py-12 space-y-4 z-10">
+                  <div className="text-center px-6 pt-20 lg:px-0 lg:py-12 space-y-4 z-10">
                     <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
                       <svg
                         className="w-8 h-8 text-gray-400"

@@ -155,15 +155,133 @@
   opacity: 0;
 }
 
-@media (max-width: 640px) {
+/* Mobile pill disease cards (< 1024px) matching "Recherche, mobile 2 (pouce)" */
+@media (max-width: 1023px) {
   .card {
+    min-height: 84px;
     height: auto;
-    padding: 1rem;
-    border-radius: 1.5rem !important;
+    padding: 0 0 0 14px;
+    gap: 14px;
+    border-radius: 42px !important;
+    background-color: #ffffff;
+    box-shadow: 0 4px 18px rgba(16, 24, 40, 0.07);
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
   }
-  
-  .tail {
+
+  :global(.dark) .card {
+    background-color: #171717;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .card::before {
     display: none;
+  }
+
+  .card:hover {
+    translate: none;
+    box-shadow: 0 4px 18px rgba(16, 24, 40, 0.07);
+  }
+
+  .card:active {
+    transform: scale(0.97);
+  }
+
+  .card:hover .iconContainer {
+    background-color: #f6f7f9;
+  }
+
+  :global(.dark) .card:hover .iconContainer {
+    background-color: #262626;
+  }
+
+  .card:hover .icon {
+    color: #4a5568;
+  }
+
+  :global(.dark) .card:hover .icon {
+    color: #e5e7eb;
+  }
+
+  .card:hover .title {
+    color: #0a2e2a;
+  }
+
+  :global(.dark) .card:hover .title {
+    color: #ffffff;
+  }
+
+  .card:hover .subtitle {
+    color: #667085;
+  }
+
+  :global(.dark) .card:hover .subtitle {
+    color: #a0aec0;
+  }
+
+  .card:hover .tail {
+    opacity: 1;
+  }
+
+  .iconContainer {
+    width: 56px;
+    height: 56px;
+    margin-right: 0;
+    background-color: #f6f7f9;
+  }
+
+  :global(.dark) .iconContainer {
+    background-color: #262626;
+  }
+
+  .icon {
+    width: 28px;
+    height: 28px;
+    color: #4a5568;
+  }
+
+  :global(.dark) .icon {
+    color: #e5e7eb;
+  }
+
+  .textContainer {
+    min-width: 0;
+    padding: 12px 0;
+  }
+
+  .title {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    margin: 0 0 3px;
+    color: #0a2e2a;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    font-weight: 400;
+    color: #667085;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.dark) .subtitle {
+    color: #a0aec0;
+  }
+
+  .tail {
+    display: flex !important;
+    align-self: stretch;
+    height: auto;
+    width: 82px;
+    padding-left: 10px;
+    clip-path: polygon(20px 0, 100% 0, 100% 100%, 0 100%);
+    background: linear-gradient(to top right, var(--g1), var(--g2));
+    font-size: 19px;
+    font-weight: 800;
+    border-radius: 0 42px 42px 0;
   }
 }
 

@@ -94,6 +94,8 @@ function NavLink({ href, title, icon }) {
         isActive && styles.active,
         isHovered && styles.hovered
       )}
+      aria-label={title}
+      aria-current={isActive ? "page" : undefined}
       onMouseEnter={() => canPrefetch && router.prefetch(href)}
     >
       <div className={styles.iconWrapper}>

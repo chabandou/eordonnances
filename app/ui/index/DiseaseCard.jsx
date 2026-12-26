@@ -121,7 +121,7 @@ export default function DiseaseCard({ d, i }) {
     <div
       ref={inViewRef}
       data-inview={isInView}
-      className={clsx("w-full px-0 py-2", styles.reveal)}
+      className={clsx("w-full px-0 py-0 lg:py-2", styles.reveal)}
       style={{
         visibility: isOpen ? "hidden" : undefined,
         // Capped: the index keeps growing with infinite scroll, so an uncapped stagger delay

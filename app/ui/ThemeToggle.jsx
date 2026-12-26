@@ -48,7 +48,14 @@ export default function ThemeToggle() {
   const { theme, toggleTheme, mounted } = useTheme();
 
   if (!mounted) {
-    return null;
+    return (
+      <div className={styles.navLink} aria-hidden="true">
+        <div
+          className={styles.iconWrapper}
+          style={{ visibility: "hidden" }}
+        />
+      </div>
+    );
   }
 
   return (

@@ -184,3 +184,102 @@
 .wrapper:focus-within .text::after {
   transform: scaleX(1);
 }
+
+/* Mobile 3-column specialty grid (< 1024px) matching "Spécialités, mobile 1 (grille)" */
+@media (max-width: 1023px) {
+  .container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 8px;
+    max-width: 480px;
+    margin: clamp(36px, 8vh, 72px) auto 0;
+    padding: 0;
+    place-items: start center;
+  }
+
+  .wrapper {
+    width: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    margin-bottom: 0;
+    transition: transform 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wrapper:active {
+    transform: scale(0.94);
+  }
+
+  .link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    text-decoration: none;
+    outline: none;
+  }
+
+  .link:focus-visible .specialtyCard {
+    outline: 3px solid #0a2e2a;
+    outline-offset: 3px;
+  }
+
+  :global(.dark) .link:focus-visible .specialtyCard {
+    outline-color: #ffffff;
+  }
+
+  .specialtyCard {
+    width: clamp(76px, 24.5vw, 96px);
+    height: clamp(76px, 24.5vw, 96px);
+    aspect-ratio: 1;
+    box-shadow: 0 4px 14px rgba(10, 46, 42, 0.1);
+    transform: none !important;
+    border-color: var(--specialty-bg, var(--g1)) !important;
+  }
+
+  :global(.dark) .specialtyCard {
+    background-color: var(--card-color);
+    border-color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+
+  .icon {
+    width: 48% !important;
+    height: auto !important;
+  }
+
+  .text {
+    position: static;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background-color: #ffffff;
+    color: #0a2e2a;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    text-transform: none;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(10, 46, 42, 0.1);
+    transition: none;
+  }
+
+  :global(.dark) .text {
+    background-color: #171717;
+    color: #f3f4f6;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  .text::after {
+    display: none;
+  }
+
+  .wrapper:focus-within .text,
+  .specialtyCard.centerFocus + .text {
+    top: auto;
+    opacity: 1;
+  }
+}

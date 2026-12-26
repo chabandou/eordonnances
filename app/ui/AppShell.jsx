@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 import Navbar from "./Navbar";
 import { ThemeProvider } from "./ThemeContext";
@@ -20,6 +21,9 @@ const routeMarker = (to) =>
 // The marker is set before React captures the old snapshot, and cleared when the
 // browser's transition finishes, so detail morphs and in-page updates never replay them.
 export default function AppShell({ children, detail }) {
+  const pathname = usePathname();
+  const hasOwnMobileBottomSpace = pathname === "/" || pathname === "/diseases";
+
   // Initialize viewport tracking for dynamic --vw/--vh CSS variables
   useEffect(() => initViewportTracking(), []);
 
@@ -104,7 +108,7 @@ export default function AppShell({ children, detail }) {
           style={{ backgroundColor: "var(--background-color, transparent)" }}
         >
           <Navbar />
-          <main className="flex-1 max-lg:pb-[78px]">{children}</main>
+          <main className={hasOwnMobileBottomSpace ? "flex-1" : "flex-1 max-lg:pb-[96px]"}>{children}</main>
           {detail}
         </div>
     </ThemeProvider>
