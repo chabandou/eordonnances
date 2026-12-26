@@ -61,6 +61,7 @@ export default function SpecialtyCards() {
           const specStyle = {
             "--vt-name": `home-spec-${index}`,
             "--vt-class": `home-spec-in-${stagger}`,
+            "--spec-stagger": stagger,
           };
           const iconStyle = {
             "--vt-name": `home-spec-icon-${index}`,
