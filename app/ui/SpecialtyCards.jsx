@@ -31,12 +31,12 @@ const specialties = [
   },
   { name: "Urologie", icon: <Bladder className={styles.icon} /> },
   { name: "Neurologie", icon: <Brain className={styles.icon} /> },
-  { name: "Pneumologie", icon: <Lungs className={styles.icon} /> },
   {
     name: "Gynécologie",
     icon: <Uterus className={styles.icon} />,
     href: "Gynéco-Obstétrique",
   },
+  { name: "Pneumologie", icon: <Lungs className={styles.icon} /> },
   {
     name: "ORL",
     icon: <Throat className={styles.icon} />,
@@ -69,6 +69,10 @@ export default function SpecialtyCards() {
           const iconStyle = {
             "--vt-name": `home-spec-icon-${index}`,
             "--vt-class": `home-icon-in-${stagger}`,
+          };
+          const labelStyle = {
+            "--vt-name": `home-spec-label-${index}`,
+            "--vt-class": `home-label-in-${stagger}`,
           };
 
           return (
@@ -108,7 +112,9 @@ export default function SpecialtyCards() {
                     className={clsx(
                       styles.text,
                       isCenterFocus && styles.visible,
+                      "vt-home-label",
                     )}
+                    style={labelStyle}
                   >
                     {s.shortName ? (
                       <>

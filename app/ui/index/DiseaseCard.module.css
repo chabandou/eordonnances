@@ -303,11 +303,19 @@
   pointer-events: auto;
 }
 
-:root:active-view-transition .reveal {
+/* Snapshot capture (before data-vt-playing is set on ready) forces opacity 1 so cards
+   present at commit time aren't captured invisible. Once playback begins, hide only cards
+   mounted by VirtuosoGrid *after* the snapshot (no data-vt-captured) so they don't flash
+   ahead of the entrance animation while ::view-transition-new keeps captured cards visible. */
+:root:active-view-transition:not([data-vt-playing]) .reveal {
   opacity: 1;
   translate: none;
   pointer-events: auto;
   transition: none;
+}
+
+:root[data-vt="route-to-diseases"][data-vt-playing] .reveal:not([data-vt-captured]) {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

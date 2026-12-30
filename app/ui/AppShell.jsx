@@ -35,6 +35,10 @@ export default function AppShell({ children, detail }) {
 
     const clear = () => {
       delete root.dataset.vt;
+      delete root.dataset.vtPlaying;
+      for (const el of document.querySelectorAll("[data-vt-captured]")) {
+        delete el.dataset.vtCaptured;
+      }
     };
     const arm = (marker) => {
       root.dataset.vt = marker;
@@ -49,10 +53,24 @@ export default function AppShell({ children, detail }) {
       activeTransition = transition;
       const armed = root.dataset.vt;
       clearTimeout(fallbackTimer);
+      // Mark once the new snapshot is captured so late-mounted virtualized cards
+      // stay hidden underneath the running transition while captured cards stay visible.
+      transition.ready.then(
+        () => {
+          if (activeTransition !== transition) return;
+          if (armed === "route-to-diseases") {
+            for (const el of document.querySelectorAll("[data-inview]")) {
+              el.dataset.vtCaptured = "1";
+            }
+          }
+          root.dataset.vtPlaying = "1";
+        },
+        () => {},
+      );
       const done = () => {
         if (activeTransition !== transition) return;
         activeTransition = null;
-        if (armed && root.dataset.vt === armed) clear();
+        if (!armed || root.dataset.vt === armed) clear();
       };
       transition.finished.then(done, done);
       return transition;

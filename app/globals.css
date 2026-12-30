@@ -331,7 +331,7 @@ input {
 }
 ::view-transition-group(.detail-enter),
 ::view-transition-group(.detail-exit) {
-  z-index: 2;
+  z-index: 5;
 }
 /* The navbar is fixed and shared by every page, so it must be captured to stay on top of the
    overlay: anything not captured stays under it, and the shapes would cover it. The name lives
@@ -426,6 +426,7 @@ nav {
    applies enter/exit to view transitions without host ancestors). The route marker lives
    on <html> for the duration of the route view transition (see AppShell.jsx). */
 :root[data-vt^="route"] .vt-home-spec,
+:root[data-vt^="route"] .vt-home-label,
 :root[data-vt^="route"] .vt-diseases-line,
 :root[data-vt^="route"] .vt-diseases-card {
   view-transition-name: var(--vt-name);
@@ -442,13 +443,18 @@ nav {
   view-transition-name: diseases-search;
   view-transition-class: diseases-search-in;
 }
+:root[data-vt^="route"] .vt-diseases-chips {
+  view-transition-name: diseases-chips;
+  view-transition-class: diseases-chips-in;
+}
 :root[data-vt^="route"] .vt-diseases-specialty {
   view-transition-name: diseases-specialty;
   view-transition-class: diseases-specialty-in;
 }
 
 /* Home specialty circles: spring pop in (stagger capped at 4), reverse-stagger pop out.
-   Icons pop in a little later; on exit they ride the circle's snapshot (no name on exit). */
+   Icons pop in a little later; on exit they ride the circle's snapshot (no name on exit).
+   Mobile name labels pop in after their icon and pop out with their circle. */
 ::view-transition-group(.home-spec-in-0),
 ::view-transition-group(.home-spec-in-1),
 ::view-transition-group(.home-spec-in-2),
@@ -499,6 +505,34 @@ nav {
   animation: vt-icon-in calc(0.7s * var(--vt-speed)) var(--vt-spring)
     calc((0.72s + 0.08s * var(--i)) * var(--vt-speed)) backwards;
 }
+::view-transition-new(.home-label-in-0) { --i: 0; }
+::view-transition-new(.home-label-in-1) { --i: 1; }
+::view-transition-new(.home-label-in-2) { --i: 2; }
+::view-transition-new(.home-label-in-3) { --i: 3; }
+::view-transition-new(.home-label-in-4) { --i: 4; }
+::view-transition-new(.home-label-in-0),
+::view-transition-new(.home-label-in-1),
+::view-transition-new(.home-label-in-2),
+::view-transition-new(.home-label-in-3),
+::view-transition-new(.home-label-in-4) {
+  transform-origin: center;
+  animation: vt-spring-in calc(0.7s * var(--vt-speed)) var(--vt-spring)
+    calc((0.76s + 0.08s * var(--i)) * var(--vt-speed)) backwards;
+}
+::view-transition-old(.home-label-in-0) { --i: 0; }
+::view-transition-old(.home-label-in-1) { --i: 1; }
+::view-transition-old(.home-label-in-2) { --i: 2; }
+::view-transition-old(.home-label-in-3) { --i: 3; }
+::view-transition-old(.home-label-in-4) { --i: 4; }
+::view-transition-old(.home-label-in-0),
+::view-transition-old(.home-label-in-1),
+::view-transition-old(.home-label-in-2),
+::view-transition-old(.home-label-in-3),
+::view-transition-old(.home-label-in-4) {
+  transform-origin: center;
+  animation: vt-spec-out calc(0.4s * var(--vt-speed)) var(--vt-spring-in)
+    calc((4 - var(--i)) * 0.04s * var(--vt-speed)) forwards;
+}
 
 /* Diseases page title lines slide up out of their clipped line boxes and back down on exit. */
 ::view-transition-group(diseases-line-0),
@@ -521,12 +555,19 @@ nav {
     calc(0.05s * var(--i) * var(--vt-speed)) forwards;
 }
 
-/* Diseases search bar + specialty button. */
+/* Diseases search bar + specialty button (and the mobile specialty chips). */
 ::view-transition-new(.diseases-search-in) {
   animation: vt-pop-in calc(0.9s * var(--vt-speed)) var(--vt-out)
     calc(0.6s * var(--vt-speed)) backwards;
 }
 ::view-transition-old(.diseases-search-in) {
+  animation: vt-pop-out calc(0.4s * var(--vt-speed)) var(--vt-in) forwards;
+}
+::view-transition-new(.diseases-chips-in) {
+  animation: vt-pop-in calc(0.9s * var(--vt-speed)) var(--vt-out)
+    calc(0.72s * var(--vt-speed)) backwards;
+}
+::view-transition-old(.diseases-chips-in) {
   animation: vt-pop-out calc(0.4s * var(--vt-speed)) var(--vt-in) forwards;
 }
 ::view-transition-new(.diseases-specialty-in) {
@@ -595,7 +636,7 @@ nav {
 ::view-transition-new(.diseases-card-icon-in-5) {
   transform-origin: center;
   animation: vt-pop-scale calc(0.7s * var(--vt-speed)) var(--vt-spring)
-    calc((1s + 0.1s * var(--i)) * var(--vt-speed)) backwards;
+    calc((0.95s + 0.1s * var(--i)) * var(--vt-speed)) backwards;
 }
 /* Each card part is snapshotted on its own, so the score tab needs the card's right edge
    clipping to stay hidden behind the pill while it waits to slide in. */
@@ -616,7 +657,7 @@ nav {
 ::view-transition-new(.diseases-card-tail-in-4),
 ::view-transition-new(.diseases-card-tail-in-5) {
   animation: vt-tab-in calc(0.9s * var(--vt-speed)) var(--vt-out)
-    calc((0.95s + 0.1s * var(--i)) * var(--vt-speed)) backwards;
+    calc((1s + 0.1s * var(--i)) * var(--vt-speed)) backwards;
 }
 ::view-transition-new(.diseases-card-pct-in-0) { --i: 0; }
 ::view-transition-new(.diseases-card-pct-in-1) { --i: 1; }
@@ -708,10 +749,10 @@ nav {
   to { translate: 0 -125%; }
 }
 @keyframes vt-diseases-slab-mobile-in {
-  from { translate: -115% 0; }
+  from { translate: 0 125%; }
 }
 @keyframes vt-diseases-slab-mobile-out {
-  to { translate: -115% 0; }
+  to { translate: 0 125%; }
 }
 @media (max-width: 1023px) {
   ::view-transition-new(.home-bg-back-in) {
@@ -734,13 +775,35 @@ nav {
     transform-origin: 100% 0;
     animation-name: vt-home-slab-mobile-out, vt-slab-turn-out;
   }
-  ::view-transition-new(.diseases-bg-back-in),
-  ::view-transition-new(.diseases-bg-front-in) {
+  ::view-transition-new(.diseases-bg-back-in) {
+    --slab-r0: -8deg;
+    transform-origin: 0 100%;
     animation-name: vt-diseases-slab-mobile-in, vt-slab-turn;
   }
-  ::view-transition-old(.diseases-bg-front-out),
-  ::view-transition-old(.diseases-bg-back-out) {
+  ::view-transition-new(.diseases-bg-front-in) {
+    --slab-r0: -5deg;
+    transform-origin: 0 100%;
+    animation-name: vt-diseases-slab-mobile-in, vt-slab-turn;
+  }
+  ::view-transition-old(.diseases-bg-front-out) {
+    --slab-r0: -5deg;
+    transform-origin: 0 100%;
     animation-name: vt-diseases-slab-mobile-out, vt-slab-turn-out;
+  }
+  ::view-transition-old(.diseases-bg-back-out) {
+    --slab-r0: -8deg;
+    transform-origin: 0 100%;
+    animation-name: vt-diseases-slab-mobile-out, vt-slab-turn-out;
+  }
+  /* On mobile the diseases panel sits at the bottom above the scrolling cards, with
+     chips and search floating over it (mirroring live z-index 10 and 20). */
+  ::view-transition-group(diseases-bg-back),
+  ::view-transition-group(diseases-bg-front) {
+    z-index: 2;
+  }
+  ::view-transition-group(diseases-chips),
+  ::view-transition-group(diseases-search) {
+    z-index: 3;
   }
 }
 @keyframes vt-diseases-slab-in {

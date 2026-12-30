@@ -73,8 +73,8 @@
 
 /* Dark Mode Default */
 :global(.dark) .specialtyCard {
-  background-color: var(--card-color);
-  border-color: white !important;
+  background-color: color-mix(in srgb, var(--specialty-bg, var(--g1)) 12%, var(--card-color));
+  border-color: color-mix(in srgb, var(--specialty-bg, var(--g1)) 76%, #171717) !important;
 }
 
 /* Card inner content override - attempt via deep selector or wrapper */
@@ -101,7 +101,7 @@
 
 /* Dark Mode Default Icon */
 :global(.dark) .icon path {
-  fill: white;
+  fill: color-mix(in srgb, var(--specialty-bg, var(--g1)) 82%, #f5f5f5);
 }
 
 /* Text - initially hidden behind */
@@ -146,10 +146,11 @@
     border-color: white;
   }
   
-  /* Dark Mode Hover: Colored Border only */
+  /* Dark Mode Hover: Brighter tinted fill & crisp specialty border */
   :global(.dark) .wrapper:hover .specialtyCard {
-    background-color: var(--card-color);
+    background-color: color-mix(in srgb, var(--specialty-bg, var(--g1)) 22%, var(--card-color));
     border-color: var(--specialty-bg, var(--g1)) !important;
+    box-shadow: 0 15px 30px color-mix(in srgb, var(--specialty-bg, var(--g1)) 20%, rgba(0, 0, 0, 0.45));
   }
 
   .wrapper:hover .text {
@@ -170,9 +171,9 @@
     fill: white;
   }
   
-  /* Dark Mode Hover Icon: Colored */
+  /* Dark Mode Hover Icon: Brightened specialty hue */
   :global(.dark) .wrapper:hover .icon path {
-    fill: var(--specialty-bg, var(--g1));
+    fill: color-mix(in srgb, var(--specialty-bg, var(--g1)) 92%, #ffffff);
   }
 }
 /* ... (lines 142-149) ... */
@@ -191,8 +192,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 36px 8px;
     max-width: 480px;
-    margin: clamp(36px, 8vh, 72px) auto 0;
-    padding: 0;
+    margin: auto;
+    padding: 16px 0;
     place-items: start center;
   }
 
@@ -213,7 +214,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 0;
     width: 100%;
     min-width: 0;
     text-decoration: none;
@@ -239,9 +240,9 @@
   }
 
   :global(.dark) .specialtyCard {
-    background-color: var(--card-color);
-    border-color: #ffffff !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    background-color: color-mix(in srgb, var(--specialty-bg, var(--g1)) 12%, var(--card-color));
+    border-color: color-mix(in srgb, var(--specialty-bg, var(--g1)) 76%, #171717) !important;
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--specialty-bg, var(--g1)) 16%, rgba(0, 0, 0, 0.5));
   }
 
   .icon {
@@ -250,27 +251,34 @@
   }
 
   .text {
-    position: static;
+    position: relative;
+    top: auto;
+    left: auto;
+    z-index: 12;
     transform: none;
     opacity: 1;
     pointer-events: auto;
+    margin-top: -15px;
     padding: 4px 10px;
-    border-radius: 12px;
-    background-color: #ffffff;
-    color: #0a2e2a;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 16px;
+    border-radius: 999px;
+    border: 2.5px solid #ffffff;
+    background-color: color-mix(in srgb, var(--specialty-bg, var(--g1)) 78%, #0a2e2a);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 14px;
+    letter-spacing: 0.01em;
     text-transform: none;
     white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(10, 46, 42, 0.1);
+    box-shadow: 0 4px 12px rgba(10, 46, 42, 0.22);
     transition: none;
   }
 
   :global(.dark) .text {
-    background-color: #171717;
-    color: #f3f4f6;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    background-color: color-mix(in srgb, var(--specialty-bg, var(--g1)) 74%, #0a0a0a);
+    border-color: color-mix(in srgb, var(--specialty-bg, var(--g1)) 12%, var(--card-color));
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
   }
 
   .text::after {

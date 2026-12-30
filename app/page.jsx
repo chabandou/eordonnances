@@ -58,7 +58,7 @@ export default function Home() {
       <HomeBackground />
       {/* No background colour: the app shell paints it, and an opaque layer here would hide
           the background shapes while the page snapshot is in the transition overlay. */}
-      <main className="relative z-[2] min-h-screen w-full flex flex-col justify-start lg:justify-center items-stretch lg:items-center overflow-x-hidden px-4 pt-16 pb-[calc(112px+env(safe-area-inset-bottom,0px))] lg:p-4">
+      <main className="relative z-[2] min-h-[calc(var(--vh,1vh)*100)] w-full flex flex-col justify-start lg:justify-center items-stretch lg:items-center overflow-x-hidden px-4 pt-16 pb-[calc(96px+env(safe-area-inset-bottom,0px))] lg:p-4">
         <SpecialtyCards />
       </main>
     </>

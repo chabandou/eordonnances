@@ -63,7 +63,7 @@ export default function Search({ placeholder, specialties = [] }) {
       {/* Mobile specialty filter chips (thumb zone, above search bar) */}
       <div
         ref={chipsRef}
-        className={styles.chips}
+        className={clsx(styles.chips, "vt-diseases-chips")}
         role="group"
         aria-label="Filtrer par spécialité"
       >
