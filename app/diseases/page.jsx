@@ -130,7 +130,7 @@ export default async function Page({ searchParams }) {
           </div>
         </div>
 
-        <main className="flex flex-1 flex-col h-full min-w-0 p-0 lg:pt-6 lg:pb-0 lg:px-0 overflow-hidden lg:overflow-visible relative z-[2] dark:bg-transparent">
+        <main className="flex flex-1 flex-col h-full min-w-0 p-0 lg:pt-6 lg:pb-0 lg:px-0 overflow-hidden lg:overflow-visible relative lg:z-[2] dark:bg-transparent">
           <div className="w-full h-full flex flex-col">
             <div className="lg:flex lg:flex-row items-stretch lg:items-center justify-between lg:mb-6 lg:gap-12 w-full lg:px-6">
               {/* 
