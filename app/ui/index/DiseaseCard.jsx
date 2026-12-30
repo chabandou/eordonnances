@@ -16,6 +16,7 @@ import {
   diseaseCardTransitionName,
   diseaseTitleTransitionName,
 } from "../details/DiseaseDetailView";
+import { diseaseCardShare, useDetailClosing } from "../details/DetailClosing";
 
 // Props: d = disease object, i = index for staggered animation
 export default function DiseaseCard({ d, i }) {
@@ -35,7 +36,8 @@ export default function DiseaseCard({ d, i }) {
   // While this disease's detail is open, the detail view owns the shared-element names
   // (two mounted <ViewTransition>s can't share a name), and the card is hidden behind it.
   // Closing remounts the names here, so the browser morphs the detail back into this card.
-  const isOpen = pathname === detailPath;
+  const { closingId } = useDetailClosing();
+  const isOpen = pathname === detailPath && closingId !== d._id;
 
   const title = <h2 className={styles.title}>{d.disease.name}</h2>;
 
@@ -134,7 +136,7 @@ export default function DiseaseCard({ d, i }) {
       ) : (
         <ViewTransition
           name={diseaseCardTransitionName(d._id)}
-          share="disease-card"
+          share={diseaseCardShare}
           default="none"
         >
           {card}

@@ -299,8 +299,10 @@ input {
   --vt-out: cubic-bezier(0.16, 1, 0.3, 1);
   --vt-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --vt-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* About 3% past full size: a small settle, for the home specialty circles. */
+  --vt-spring-soft: cubic-bezier(0.34, 1.35, 0.64, 1);
   --vt-in: cubic-bezier(0.5, 0, 0.75, 0.2);
-  --vt-spring-in: cubic-bezier(0.6, -0.28, 0.735, 0.045);
+  --vt-spring-in: cubic-bezier(0.6, -0.13, 0.735, 0.045);
   --vt-speed: 0.6;
 }
 
@@ -364,20 +366,6 @@ nav {
    so the snapshot the browser captures is always the settled page.
    The dark/back slab leads on enter; the teal/front slab trails by .24s and leaves first on
    exit (.17s before the dark one), as in the design. */
-::view-transition-new(.home-bg-back-in) {
-  --slab-r0: 10deg;
-  transform-origin: 100% 100%;
-  animation:
-    vt-home-slab-in calc(1.3s * var(--vt-speed)) var(--vt-out) backwards,
-    vt-slab-turn calc(1.7s * var(--vt-speed)) var(--vt-out-soft) backwards;
-}
-::view-transition-new(.home-bg-front-in) {
-  --slab-r0: 7deg;
-  transform-origin: 100% 100%;
-  animation:
-    vt-home-slab-in calc(1.25s * var(--vt-speed)) var(--vt-out) calc(0.24s * var(--vt-speed)) backwards,
-    vt-slab-turn calc(1.6s * var(--vt-speed)) var(--vt-out-soft) calc(0.24s * var(--vt-speed)) backwards;
-}
 ::view-transition-old(.home-bg-front-out) {
   --slab-r0: 7deg;
   transform-origin: 100% 100%;
@@ -425,14 +413,14 @@ nav {
 /* Static design entrance/exit names for elements nested under layout hosts (React only
    applies enter/exit to view transitions without host ancestors). The route marker lives
    on <html> for the duration of the route view transition (see AppShell.jsx). */
-:root[data-vt^="route"] .vt-home-spec,
-:root[data-vt^="route"] .vt-home-label,
+/* Home circles and labels are captured only on the way out; see "Home entrance" below. */
+:root[data-vt^="route"]:not([data-vt="route-to-home"]) .vt-home-spec,
+:root[data-vt^="route"]:not([data-vt="route-to-home"]) .vt-home-label,
 :root[data-vt^="route"] .vt-diseases-line,
 :root[data-vt^="route"] .vt-diseases-card {
   view-transition-name: var(--vt-name);
   view-transition-class: var(--vt-class);
 }
-:root[data-vt="route-to-home"] .vt-home-icon,
 :root[data-vt="route-to-diseases"] .vt-diseases-card-icon,
 :root[data-vt="route-to-diseases"] .vt-diseases-card-tail,
 :root[data-vt="route-to-diseases"] .vt-diseases-card-pct {
@@ -452,9 +440,8 @@ nav {
   view-transition-class: diseases-specialty-in;
 }
 
-/* Home specialty circles: spring pop in (stagger capped at 4), reverse-stagger pop out.
-   Icons pop in a little later; on exit they ride the circle's snapshot (no name on exit).
-   Mobile name labels pop in after their icon and pop out with their circle. */
+/* Home specialty circles and mobile labels leave in reverse stagger; the icons ride the
+   circle's snapshot. */
 ::view-transition-group(.home-spec-in-0),
 ::view-transition-group(.home-spec-in-1),
 ::view-transition-group(.home-spec-in-2),
@@ -462,20 +449,6 @@ nav {
 ::view-transition-group(.home-spec-in-4) {
   overflow: clip;
   border-radius: 50%;
-}
-::view-transition-new(.home-spec-in-0) { --i: 0; }
-::view-transition-new(.home-spec-in-1) { --i: 1; }
-::view-transition-new(.home-spec-in-2) { --i: 2; }
-::view-transition-new(.home-spec-in-3) { --i: 3; }
-::view-transition-new(.home-spec-in-4) { --i: 4; }
-::view-transition-new(.home-spec-in-0),
-::view-transition-new(.home-spec-in-1),
-::view-transition-new(.home-spec-in-2),
-::view-transition-new(.home-spec-in-3),
-::view-transition-new(.home-spec-in-4) {
-  transform-origin: center;
-  animation: vt-spec-in calc(0.95s * var(--vt-speed)) var(--vt-spring)
-    calc((0.5s + 0.08s * var(--i)) * var(--vt-speed)) backwards;
 }
 ::view-transition-old(.home-spec-in-0) { --i: 0; }
 ::view-transition-old(.home-spec-in-1) { --i: 1; }
@@ -491,33 +464,40 @@ nav {
   animation: vt-spec-out calc(0.4s * var(--vt-speed)) var(--vt-spring-in)
     calc((4 - var(--i)) * 0.04s * var(--vt-speed)) forwards;
 }
-::view-transition-new(.home-icon-in-0) { --i: 0; }
-::view-transition-new(.home-icon-in-1) { --i: 1; }
-::view-transition-new(.home-icon-in-2) { --i: 2; }
-::view-transition-new(.home-icon-in-3) { --i: 3; }
-::view-transition-new(.home-icon-in-4) { --i: 4; }
-::view-transition-new(.home-icon-in-0),
-::view-transition-new(.home-icon-in-1),
-::view-transition-new(.home-icon-in-2),
-::view-transition-new(.home-icon-in-3),
-::view-transition-new(.home-icon-in-4) {
-  transform-origin: center;
-  animation: vt-icon-in calc(0.7s * var(--vt-speed)) var(--vt-spring)
-    calc((0.72s + 0.08s * var(--i)) * var(--vt-speed)) backwards;
+/* Home entrance: plain CSS on the live page, not a view transition. Firefox-based browsers
+   animate view transitions far less smoothly, so the transition only takes the old page out.
+   AppShell then swaps data-vt for data-enter="home". Until then the arrivals stay hidden. */
+:root[data-vt="route-to-home"] :is(.home-shape, .vt-home-spec, .vt-home-label) {
+  opacity: 0;
 }
-::view-transition-new(.home-label-in-0) { --i: 0; }
-::view-transition-new(.home-label-in-1) { --i: 1; }
-::view-transition-new(.home-label-in-2) { --i: 2; }
-::view-transition-new(.home-label-in-3) { --i: 3; }
-::view-transition-new(.home-label-in-4) { --i: 4; }
-::view-transition-new(.home-label-in-0),
-::view-transition-new(.home-label-in-1),
-::view-transition-new(.home-label-in-2),
-::view-transition-new(.home-label-in-3),
-::view-transition-new(.home-label-in-4) {
-  transform-origin: center;
-  animation: vt-spring-in calc(0.7s * var(--vt-speed)) var(--vt-spring)
-    calc((0.76s + 0.08s * var(--i)) * var(--vt-speed)) backwards;
+/* The dark/back slab leads; the teal/front slab trails by .24s. */
+:root[data-enter="home"] .home-shape--back {
+  --slab-r0: 10deg;
+  animation:
+    vt-home-enter-slab calc(1.3s * var(--vt-speed)) var(--vt-out) backwards,
+    vt-slab-turn calc(1.7s * var(--vt-speed)) var(--vt-out-soft) backwards;
+}
+:root[data-enter="home"] .home-shape--front {
+  --slab-r0: 7deg;
+  animation:
+    vt-home-enter-slab calc(1.25s * var(--vt-speed)) var(--vt-out) calc(0.24s * var(--vt-speed)) backwards,
+    vt-slab-turn calc(1.6s * var(--vt-speed)) var(--vt-out-soft) calc(0.24s * var(--vt-speed)) backwards;
+}
+/* Circles pop in, their surface fills from the centre out to the border, then the icon lands. */
+:root[data-enter="home"] .vt-home-spec {
+  animation:
+    vt-spec-in calc(0.95s * var(--vt-speed)) var(--vt-spring-soft)
+      calc((0.15s + 0.08s * var(--spec-stagger)) * var(--vt-speed)) backwards,
+    vt-surface-fill calc(0.6s * var(--vt-speed)) cubic-bezier(0.65, 0, 0.35, 1)
+      calc((0.25s + 0.08s * var(--spec-stagger)) * var(--vt-speed)) backwards;
+}
+:root[data-enter="home"] .vt-home-icon {
+  animation: vt-icon-in calc(0.7s * var(--vt-speed)) var(--vt-spring-soft)
+    calc((0.37s + 0.08s * var(--spec-stagger)) * var(--vt-speed)) backwards;
+}
+:root[data-enter="home"] .vt-home-label {
+  animation: vt-spring-in calc(0.7s * var(--vt-speed)) var(--vt-spring-soft)
+    calc((0.42s + 0.08s * var(--spec-stagger)) * var(--vt-speed)) backwards;
 }
 ::view-transition-old(.home-label-in-0) { --i: 0; }
 ::view-transition-old(.home-label-in-1) { --i: 1; }
@@ -597,14 +577,24 @@ nav {
   animation: vt-card-in calc(1s * var(--vt-speed)) var(--vt-out)
     calc((0.75s + 0.1s * var(--i)) * var(--vt-speed)) backwards;
 }
+/* Clip to the pill, 16px out: a tight clip cuts the card shadow, which then snaps on at the end. */
 ::view-transition-group(.diseases-card-in-0),
 ::view-transition-group(.diseases-card-in-1),
 ::view-transition-group(.diseases-card-in-2),
 ::view-transition-group(.diseases-card-in-3),
 ::view-transition-group(.diseases-card-in-4),
 ::view-transition-group(.diseases-card-in-5) {
-  overflow: clip;
-  border-radius: 9999px;
+  clip-path: inset(-16px round 9999px);
+}
+@media (max-width: 640px) {
+  ::view-transition-group(.diseases-card-in-0),
+  ::view-transition-group(.diseases-card-in-1),
+  ::view-transition-group(.diseases-card-in-2),
+  ::view-transition-group(.diseases-card-in-3),
+  ::view-transition-group(.diseases-card-in-4),
+  ::view-transition-group(.diseases-card-in-5) {
+    clip-path: inset(-16px round 2.5rem);
+  }
 }
 ::view-transition-old(.diseases-card-in-0) { --i: 0; }
 ::view-transition-old(.diseases-card-in-1) { --i: 1; }
@@ -718,8 +708,39 @@ nav {
   display: none;
 }
 
-/* List card title <-> detail title */
+/* Closing runs the same morph backwards, but the outgoing bitmap is now the prescription:
+   keep it at its natural size, clipped by the shrinking box, and fade it into the pill. */
+::view-transition-old(.disease-card-close) {
+  display: block;
+  overflow: clip;
+  border-radius: 1.5rem;
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+  animation: 0.3s ease-out both vt-fade-out;
+}
+::view-transition-new(.disease-card-close) {
+  animation: 0.3s 0.2s ease-in both vt-fade-in;
+}
+
+/* Same for the pill the morph lands on: leave room for its shadow, and drop the flat surface
+   behind it before the end, or its squarer corners snap to the pill shape. */
+::view-transition-group(.disease-card-close) {
+  overflow: visible;
+}
+::view-transition-image-pair(.disease-card-close) {
+  border-radius: 1.5rem;
+  animation: 0.25s 0.35s ease-in both vt-surface-out;
+}
+@keyframes vt-surface-out {
+  to { background-color: transparent; }
+}
+
+/* List card title <-> detail title. One level above the card box: layers follow the old page's
+   DOM order, where the detail title comes before the prescription and would fly under it. */
 ::view-transition-group(.disease-title) {
+  z-index: 11;
   animation-duration: 0.6s;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -736,8 +757,15 @@ nav {
 @keyframes vt-page-out {
   to { opacity: 0; transform: translateY(-12px); }
 }
-@keyframes vt-home-slab-in {
-  from { translate: 105% 0; }
+/* Further than the snapshot version needed: the live slab is tilted and stretched. */
+@keyframes vt-home-enter-slab {
+  from { translate: 150% 0; }
+}
+/* An inset shadow that shrinks; its round hole is the surface showing through.
+   80px covers the radius of the largest (160px) circle. */
+@keyframes vt-surface-fill {
+  from { box-shadow: inset 0 0 0 80px var(--specialty-bg, var(--g1)); }
+  to { box-shadow: inset 0 0 0 0 var(--specialty-bg, var(--g1)); }
 }
 @keyframes vt-home-slab-out {
   to { translate: 105% 0; }
@@ -864,6 +892,10 @@ nav {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  :root[data-enter] :is(.home-shape, .vt-home-spec, .vt-home-icon) {
+    animation: none !important;
   }
 
   /* Snap straight to the new snapshots; keeping old ones paint a double-exposed frame. */

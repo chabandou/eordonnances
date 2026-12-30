@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Suspense, ViewTransition, use, useEffect, useRef } from "react";
 import { getSpecialtyName } from "@/app/libs/specialtyName";
+import { useDetailClosing } from "./DetailClosing";
 import DiagnosticsGrid from "./DiagnosticsGrid";
 import DiseaseDetailView, {
   BackIcon,
@@ -27,16 +28,25 @@ export default function DiseaseDetailOverlay({ id, diseasePromise }) {
   const name = preview?.name ?? found?.disease?.name ?? "Maladie introuvable";
   const specialty = preview?.specialty ?? getSpecialtyName(found?.disease);
 
-  const close = () => router.back();
+  const { closingId, markClosing } = useDetailClosing();
+  const closing = closingId === id;
+  const close = () => markClosing(id);
+
+  // Runs after the closing commit, when the view transition has already captured both states.
+  useEffect(() => {
+    if (closing) router.back();
+  }, [closing, router]);
 
   useEffect(() => {
     backButtonRef.current?.focus({ preventScroll: true });
     const onKeyDown = (e) => {
-      if (e.key === "Escape") router.back();
+      if (e.key === "Escape") markClosing(id);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [router]);
+  }, [id, markClosing]);
+
+  if (closing) return null;
 
   return (
     <ViewTransition default="none" enter="detail-enter" exit="detail-exit">

@@ -2,6 +2,7 @@
 
 import { ViewTransition } from "react";
 import DetailsBackground from "./DetailsBackground";
+import { diseaseCardShare } from "./DetailClosing";
 
 // Shared-element names: the list's DiseaseCard uses the same ones, so the browser morphs
 // the card into the prescription card (and its title into this title) on navigation.
@@ -66,7 +67,7 @@ export default function DiseaseDetailView({
         <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden p-6 lg:w-[52%] lg:p-6">
           <ViewTransition
             name={diseaseCardTransitionName(id)}
-            share="disease-card"
+            share={diseaseCardShare}
             default="none"
           >
             {prescription}

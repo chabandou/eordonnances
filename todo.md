@@ -3,8 +3,8 @@
 ## Features Not Yet Implemented
 
 - [ ] add number of meds on the disease cards
+- [ ] UI polish: fix the prescription, pill animation, style the add page specialty dropdown, 
 - [ ] background animations
-- [ ] search page to disease page animation(title, specialty, card expasion to Rx)
 - [ ] User authentication
 - [ ] User profiles/favorites
 - [ ] Advanced medication filtering
